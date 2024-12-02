@@ -1,24 +1,26 @@
-image: registry.gitlab.com/pipeline-components/black:latest
-
 stages:
-  - lint
-  - test
+  - black
+  - linting
+  - django_tests
 
-lint:
-  stage: lint
-  script:
-    - pip install --upgrade pip
-    - pip install flake8 pep8-naming flake8-import-order flake8-quotes flake8-expression-complexity flake8-dunder-all flake8-return
-    - flake8 --config=.flake8 .
-    - black --check .
-  only:
-    - main
-    - merge_requests
-  allow_failure: false
+black:
+    stage: black
+    image: registry.gitlab.com/pipeline-components/black:latest
+    script:
+      - black --config=pyproject.toml --check .
 
-test:
-  stage: test
-  script:
-    - pip install -r requirements/test.txt -r requirements/prod.txt
-    - cd traceit
-    - python manage.py test
+flake8:
+    stage: linting
+    image: registry.gitlab.com/pipeline-components/flake8:latest
+    script:
+      - pip install -r requirements/test.txt
+      - flake8 --config=.flake8 --verbose
+
+tests:
+    stage: django_tests
+    image: python:3.11
+    before_script:
+      - python3 -m pip install --upgrade pip
+      - pip install -r requirements/test.txt
+    script:
+      - python3 lyceum/manage.py test
