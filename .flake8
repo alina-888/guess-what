@@ -1,0 +1,8 @@
+[flake8]
+inline-quotes = "
+multiline-quotes = "
+docstring-quotes = """
+import-order-style = google
+application-import-names = lyceum, about, catalog, homepage, core, download, feedback, users, rating
+exclude = */migrations/ manage.py
+max-line-length = 79
