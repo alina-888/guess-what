@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n static thumbnail %}
+{% block title %}
+{% trans "User Details" %}
+{% endblock %}
+{% block content %}
+<h1 class="fs-2 fw-bold">{% trans "User" %} {{ user.username }}</h1>
+<div class="container m-auto">
+  <div class="w-70">
+    <div class="row">
+      <div class="col-sm-6 col-mb-4 col-lg-3">
+        {% thumbnail user.profile.image "300x300" crop="center" as img %}
+        <img class="img-thumbnail" src="{{ img.url }}">
+        {% endthumbnail %}
+      </div>
+      <div class="col">
+        <div class="row">
+          <div class="col-3">
+            <p class="fs-6 fw-bold">{% trans "First Name" %}</p>
+          </div>
+          <div class="col">
+            <p class="fs-6 text-muted">
+              {{ user.first_name|default:'<span class="badge bg-primary">not specified</span>' }}
+            </p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">
+            <p class="fs-6 fw-bold">{% trans "Last Name" %}</p>
+          </div>
+          <div class="col">
+            <p class="fs-6 text-muted">
+                {{ user.last_name|default:"<span class='badge bg-primary'>not specified</span>" }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

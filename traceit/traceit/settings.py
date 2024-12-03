@@ -19,8 +19,20 @@ DEBUG = DEBUG_ENV in trigger_words
 HOSTS = "localhost, 127.0.0.1"
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(",")
 
+DEFAULT_USER_IS_ACTIVE = os.getenv(
+    "DJANGO_DEFAULT_USER_IS_ACTIVE",
+    str(DEBUG),
+) in [
+    "true",
+    "True",
+    "yes",
+    "YES",
+    "1",
+    "y",
+]
 
 INSTALLED_APPS = [
+    "users.apps.UsersConfig",
     "about.apps.AboutConfig",
     "homepage.apps.HomepageConfig",
     "django.contrib.admin",
@@ -29,6 +41,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "sorl.thumbnail",
+    "widget_tweaks",
 ]
 
 MIDDLEWARE = [
@@ -94,6 +108,9 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+LOGIN_URL = "/auth/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/auth/logout/"
 
 LANGUAGE_CODE = "en-us"
 
@@ -112,3 +129,10 @@ STATICFILES_DIRS = [
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+MEDIA_ROOT = BASE_DIR / "media/"
+MEDIA_URL = "media/"
+
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "send_mail"
+
+DJANGO_MAIL = os.getenv("DJANGO_MAIL", "admin@localhost")

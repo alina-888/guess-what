@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n static widget_tweaks %}
+{% block title %}
+{% trans "Registration" %}
+{% endblock %}
+{% block content %}
+<h1 class="fs-2 fw-bold text-center">{% trans "Registration" %}</h1>
+{% include "includes/form.html" with submit_value="Register" %}
+{% endblock %}

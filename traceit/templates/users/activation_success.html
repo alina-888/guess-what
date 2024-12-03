@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}
+{% trans "Account activated" %}
+{% endblock %}
+{% block content %}
+<h1 class="fs-2 fw-bold text-center">{% trans "Account activation" %}</h1>
+<div class="container d-flex justify-content-center">
+  <div class="alert {% if ok %}alert-success{% else %}alert-danger{% endif %}">
+    <h1 class="alert-heading">
+      {% if ok %}
+      {% trans "Account successfully activated!" %}
+      {% else %}
+      {{ info }}
+      {% endif %}
+    </h1>
+    <p>
+      {% if ok %}
+      {% trans "Your account has been activated, and the activation link is no longer valid" %}
+      {% else %}
+      {% trans "Oops! Something went wrong" %}
+      {% endif %}
+    </p>
+    <div class="d-grid gap-2 my-2">
+      <a class="btn btn-outline-{% if ok %}success{% else %}danger{% endif %}" href="{% url 'homepage:home' %}">{% trans "Home" %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
