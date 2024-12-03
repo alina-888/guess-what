@@ -2,4 +2,4 @@
 inline-quotes = double
 import-order-style = google
 max-line-length = 79
-application-import-names = homepage, users
+application-import-names = about, homepage, users

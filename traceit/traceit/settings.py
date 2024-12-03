@@ -21,6 +21,8 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(",")
 
 
 INSTALLED_APPS = [
+    "about.apps.AboutConfig",
+    "homepage.apps.HomepageConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -101,12 +103,12 @@ USE_I18N = True
 
 USE_TZ = True
 
-"""
+
 STATIC_URL = "static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static_dev",
 ]
-"""
+
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
