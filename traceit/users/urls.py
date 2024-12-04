@@ -100,5 +100,4 @@ urlpatterns = [
         users.views.UserList.as_view(),
         name="user_list",
     ),
-
 ]

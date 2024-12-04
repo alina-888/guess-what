@@ -18,6 +18,29 @@
         <a class="nav-link {% if request.path == '/about/' %}disabled{% endif %}"
           href="{% if request.path != '/about/' %}{% url 'about:description' %}{% endif %}">About</a>
       </li>
+      <div class="dropdown">
+        <button class="btn dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
+          aria-expanded="false">User</button>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+          
+          <li class="dropdown-item">
+            <a class="dropdown-item {% if view_name == "users:login" %}active{% endif %}" href="{% url 'users:login' %}">LogIn</a>
+          </li>
+          
+          <li class="dropdown-item">
+            <a class="dropdown-item {% if view_name == "users:signup" %}active{% endif %}" href="{% url 'users:signup' %}">SignUp</a>
+          </li>
+
+          <li class="dropdown-item">
+            <a class="dropdown-item {% if view_name == "users:user_list" %}active{% endif %}" href="{% url 'users:user_list' %}">List of users</a>
+          </li>
+
+          <li class="dropdown-item">
+            <a class="dropdown-item {% if view_name == "users:profile" %}active{% endif %}" href="{% url 'users:profile' %}">Profile</a>
+          </li>
+
+        </ul>
+      </div>
     </ul>
     {% endwith %}
   </nav>

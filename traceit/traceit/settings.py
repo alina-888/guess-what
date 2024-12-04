@@ -108,6 +108,12 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTHENTICATION_BACKENDS = [
+    "users.backends.LoginBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+
 LOGIN_URL = "/auth/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/auth/logout/"
@@ -136,3 +142,5 @@ EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
 EMAIL_FILE_PATH = BASE_DIR / "send_mail"
 
 DJANGO_MAIL = os.getenv("DJANGO_MAIL", "admin@localhost")
+
+MAX_AUTH_ATTEMPTS = 5
