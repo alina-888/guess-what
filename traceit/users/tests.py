@@ -1,5 +1,3 @@
-import datetime
-
 import django.conf
 import django.contrib.auth.models
 import django.core
@@ -31,11 +29,13 @@ class UsersTests(django.test.TestCase):
             is_active=True,
         )
 
-        cls.nonactive_user = django.contrib.auth.models.User.objects.create_user(
-            username="nonactive_user",
-            email="test3@mail.com",
-            password="passwoo23231231",
-            is_active=False,
+        cls.nonactive_user = (
+            django.contrib.auth.models.User.objects.create_user(
+                username="nonactive_user",
+                email="test3@mail.com",
+                password="passwoo23231231",
+                is_active=False,
+            )
         )
 
     def test_signup_successful(self):
@@ -45,7 +45,10 @@ class UsersTests(django.test.TestCase):
             data=self.signup_data,
             follow=True,
         )
-        self.assertEqual(count + 1, django.contrib.auth.models.User.objects.count())
+        self.assertEqual(
+            count + 1,
+            django.contrib.auth.models.User.objects.count(),
+        )
 
     @parameterized.expand(
         [
@@ -78,7 +81,7 @@ class UsersTests(django.test.TestCase):
         ],
     )
     def test_normalization_email(self, email1, email2):
-        old_users = users.models.User.objects.count()
+        old_users = users.models.Profile.objects.count()
         django.test.Client().post(
             django.urls.reverse("users:signup"),
             data={
@@ -97,7 +100,7 @@ class UsersTests(django.test.TestCase):
                 "password2": "P@ssqwerty",
             },
         )
-        self.assertEqual(old_users + 1, users.models.User.objects.count())
+        self.assertEqual(old_users + 1, users.models.Profile.objects.count())
 
 
 class UserLockoutTests(django.test.TestCase):
@@ -166,5 +169,3 @@ class UserLockoutTests(django.test.TestCase):
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.profile.attempts_count, 0)
-
-

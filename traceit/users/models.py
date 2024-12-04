@@ -11,6 +11,7 @@ import sorl
 
 __all__ = []
 
+
 class UserManager(django.contrib.auth.models.UserManager):
     def active(self):
         return (

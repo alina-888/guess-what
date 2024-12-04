@@ -38,7 +38,9 @@ class ProfileEditForm(django.forms.ModelForm):
         cleaned_data = super().clean()
         email = cleaned_data.get("email")
 
-        normalized_email = django.contrib.auth.models.User.objects.normalize_email(email)
+        normalized_email = (
+            django.contrib.auth.models.User.objects.normalize_email(email)
+        )
         cleaned_data["email"] = normalized_email
 
         return cleaned_data

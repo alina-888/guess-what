@@ -1,11 +1,11 @@
 import datetime
 
 import django.conf
-import django.contrib.messages
 import django.contrib.auth
 import django.contrib.auth.decorators
 import django.contrib.auth.mixins
 import django.contrib.auth.models
+import django.contrib.messages
 import django.core.mail
 import django.http
 import django.shortcuts
@@ -69,13 +69,18 @@ class SignUpView(django.views.generic.FormView):
 class ActivateUserView(django.views.generic.View):
     def get(self, request, username, *args, **kwargs):
         try:
-            user = django.contrib.auth.models.User.objects.get(username=username)
+            user = django.contrib.auth.models.User.objects.get(
+                username=username,
+            )
         except django.contrib.auth.models.User.DoesNotExist:
             return django.http.HttpResponseNotFound(
                 "Пользователь не найден или время активации истекло",
             )
 
-        if django.utils.timezone.now() - datetime.timedelta.timedelta(hours=12) <= user.date_joined:
+        if (
+            django.utils.timezone.now() - datetime.timedelta(hours=12)
+            <= user.date_joined
+        ):
             user.is_active = True
             user.save()
             return django.shortcuts.redirect("users:login")
@@ -94,7 +99,8 @@ class ReactivateUserView(django.views.generic.View):
 
         if (
             profile.activation_sent_at
-            and django.utils.timezone.now() - profile.activation_sent_at > datetime.timedelta.timedelta(days=7)
+            and django.utils.timezone.now() - profile.activation_sent_at
+            > datetime.timedelta.timedelta(days=7)
         ):
             django.contrib.messages.error(
                 request,
@@ -105,7 +111,10 @@ class ReactivateUserView(django.views.generic.View):
 
         profile.user.is_active = True
         profile.user.save()
-        django.contrib.messages.success(request, "Ваш аккаунт успешно активирован.")
+        django.contrib.messages.success(
+            request,
+            "Ваш аккаунт успешно активирован.",
+        )
         return django.shortcuts.redirect("users:login")
 
 
@@ -124,7 +133,10 @@ class UserDetail(django.views.generic.DetailView):
         return users.models.ProxyUser.objects.get_user_detail(pk)
 
 
-class Profile(django.contrib.auth.mixins.LoginRequiredMixin, django.views.generic.View):
+class Profile(
+    django.contrib.auth.mixins.LoginRequiredMixin,
+    django.views.generic.View,
+):
     template_name = "users/profile.html"
 
     def get_context_data(self, **kwargs):
@@ -175,7 +187,9 @@ class Profile(django.contrib.auth.mixins.LoginRequiredMixin, django.views.generi
             profile_instance.user = user
             profile_instance.save()
 
-            return django.shortcuts.redirect(django.urls.reverse("users:profile"))
+            return django.shortcuts.redirect(
+                django.urls.reverse("users:profile"),
+            )
 
         context = self.get_context_data(
             user_form=user_form,

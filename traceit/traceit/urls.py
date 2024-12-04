@@ -13,7 +13,10 @@ urlpatterns = [
     django.urls.path("admin/", django.contrib.admin.site.urls),
     django.urls.path("auth/", django.urls.include(users.urls)),
     django.urls.path("auth/", django.urls.include(django.contrib.auth.urls)),
-]+ django.conf.urls.static.static(django.conf.settings.MEDIA_URL, document_root=django.conf.settings.MEDIA_ROOT)
+] + django.conf.urls.static.static(
+    django.conf.settings.MEDIA_URL,
+    document_root=django.conf.settings.MEDIA_ROOT,
+)
 
 if django.conf.settings.DEBUG:
     import debug_toolbar
@@ -24,4 +27,3 @@ if django.conf.settings.DEBUG:
             django.urls.include(debug_toolbar.urls),
         ),
     ]
-
