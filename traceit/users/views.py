@@ -140,8 +140,7 @@ class Profile(
     template_name = "users/profile.html"
 
     def get_context_data(self, **kwargs):
-        context = kwargs
-        return context
+        return kwargs
 
     def get(self, request, *args, **kwargs):
         user = request.user
