@@ -16,8 +16,8 @@ trigger_words = ("", "true", "yes", "1", "y", "t")
 DEBUG_ENV = os.getenv("DJANGO_DEBUG", "False").lower()
 DEBUG = DEBUG_ENV in trigger_words
 
-HOSTS = "localhost, 127.0.0.1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(",")
+HOSTS = "localhost 127.0.0.1"
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(" ")
 
 
 INSTALLED_APPS = [
