@@ -3,7 +3,7 @@ import django.contrib.auth.models
 import django.core
 import django.test
 import django.urls
-from parameterized import parameterized
+import parameterized
 
 import users.models
 
@@ -50,7 +50,7 @@ class UsersTests(django.test.TestCase):
             django.contrib.auth.models.User.objects.count(),
         )
 
-    @parameterized.expand(
+    @parameterized.parameterized.expand(
         [
             ("active_user",),
             ("test2@mail.com",),
@@ -73,7 +73,7 @@ class UsersTests(django.test.TestCase):
 
         self.assertEqual(user_context.username, "active_user")
 
-    @parameterized.expand(
+    @parameterized.parameterized.expand(
         [
             ["ex@gmail.com", "ex@gmail.com"],
             ["ars.plmr@yandex.ru", "ars-plmr@yandex.ru"],
