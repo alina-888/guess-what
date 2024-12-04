@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n static %}
+<div class="container d-flex justify-content-center">
+  <div class="w-50">
+    <h1 class="fs-2 fw-bold text-center">{% trans "You have logged out. We will be waiting for you again!" %}</h1>
+    <p class="fs-5 text-muted">{% trans "You can always change your mind" %}</p>
+    <a class="btn d-grid gap-2 btn-lg btn-primary" href="{% url 'homepage:home' %}">{% trans "Go to the homepage" %}</a>
+  </div>
+</div>
