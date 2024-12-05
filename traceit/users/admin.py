@@ -4,7 +4,6 @@ import django.contrib.auth.models
 
 import users.models
 
-
 __all__ = []
 
 

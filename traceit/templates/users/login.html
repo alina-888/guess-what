@@ -1,9 +1,7 @@
 {% extends "base.html" %}
-{% load i18n static widget_tweaks %}
-{% block title %}
-{% trans "Authorization" %}
-{% endblock %}
+
+{% block title %}Login{% endblock %}
 {% block content %}
-<h1 class="fs-2 fw-bold text-center">{% trans "User Authorization" %}</h1>
-{% include "includes/form.html" with submit_value="Log In" %}
+<h1 class="text-center" style="color: #495057;">Login</h1>
+{% include "includes/form.html" with submit_value="Enter"%}
 {% endblock %}

@@ -1,36 +1,34 @@
 {% load i18n static widget_tweaks %}
-<div class="container d-flex justify-content-center">
-  <div class="w-50">
-    <form method="post">
-      {% csrf_token %}
+<div class="container">
+  <form method="POST">
+    {% csrf_token %}
+    <div class="my-2">
+      {% for field in form.visible_fields %}
       <div class="my-2">
-        {% for field in form.visible_fields %}
-        <div class="my-2">
-          {% for error in field.errors %}<div class="my-1 alert alert-danger">{{ error|escape }}</div>{% endfor %}
-        </div>
-        <div class="form-floating my-2">
-          {{ field|add_class:"form-control" }}
-          <label for="{{ field.auto_id }}">{{ field.label }}</label>
-        </div>
-        {% if field.help_text %}<p class="fs-6 text-muted">{{ field.help_text }}</p>{% endif %}
-        {% endfor %}
+        {% for error in field.errors %}<div class="my-1 alert alert-danger">{{ error|escape }}</div>{% endfor %}
       </div>
-      {% if form.non_field_errors %}
-      <div class="alert alert-danger my-2">
-        <h4 class="alert-heading">{% trans "Error" %}</h4>
-        {% for error in form.non_field_errors %}<p>{{ error|escape }}</p>{% endfor %}
+      <div class="form-floating my-2">
+        {{ field|add_class:"form-control" }}
+        <label for="{{ field.auto_id }}">{{ field.label }}</label>
       </div>
+      {% if field.help_text %}<p class="fs-6 text-muted">{{ field.help_text }}</p>{% endif %}
+      {% endfor %}
+    </div>
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger my-2">
+      <h4 class="alert-heading">{% trans "Error" %}</h4>
+      {% for error in form.non_field_errors %}<p>{{ error|escape }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="my-2 d-flex justify-content-center">
+      <button type="submit" class="btn btn-secondary">{{ submit_value }}</button>
+      {% with request.resolver_match.view_name as view_name %}
+      {% if view_name == "users:login" %}
+      <a class="btn btn-secondary" href="{% url 'users:password_reset' %}" style="margin-left: 10px;">Forgot the password?</a>
+      {% elif view_name == "users:signup" %}
+      <a class="btn btn-secondary" href="{% url 'users:login' %}" style="margin-left: 10px;">Is there already an account?</a>
       {% endif %}
-      <div class="my-2">
-        <button type="submit" class="btn btn-primary">{{ submit_value }}</button>
-        {% with request.resolver_match.view_name as view_name %}
-        {% if view_name == "users:login" %}
-        <a class="btn btn-outline-secondary mx-2" href="{% url 'users:password_reset' %}">{% trans "Forgot your password?" %}</a>
-        {% elif view_name == "users:signup" %}
-        <a class="btn btn-outline-secondary mx-2" href="{% url 'users:login' %}">{% trans "Already have an account?" %}</a>
-        {% endif %}
-        {% endwith %}
-      </div>
-    </form>
-  </div>
+      {% endwith %}
+    </div>
+  </form>
 </div>

@@ -2,7 +2,6 @@ import django.utils.deprecation
 
 import users.models
 
-
 __all__ = []
 
 

@@ -11,25 +11,18 @@ BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "secret_key")
 
-trigger_words = ("", "true", "yes", "1", "y", "t")
+trigger_words = ("", "True", "true", "yes", "1", "y", "t")
 
 DEBUG_ENV = os.getenv("DJANGO_DEBUG", "False").lower()
 DEBUG = DEBUG_ENV in trigger_words
 
-HOSTS = "localhost 127.0.0.1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(" ")
+HOSTS = "localhost,127.0.0.1"
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(",")
 
 DEFAULT_USER_IS_ACTIVE = os.getenv(
     "DJANGO_DEFAULT_USER_IS_ACTIVE",
     str(DEBUG),
-) in [
-    "true",
-    "True",
-    "yes",
-    "YES",
-    "1",
-    "y",
-]
+) in trigger_words
 
 INSTALLED_APPS = [
     "users.apps.UsersConfig",

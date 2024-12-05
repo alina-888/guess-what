@@ -1,40 +1,26 @@
 {% extends "base.html" %}
-{% load i18n static thumbnail %}
-{% block title %}
-{% trans "User Details" %}
-{% endblock %}
+{% load static %}
+
+{% block title %}User information{% endblock %}
 {% block content %}
-<h1 class="fs-2 fw-bold">{% trans "User" %} {{ user.username }}</h1>
-<div class="container m-auto">
-  <div class="w-70">
-    <div class="row">
-      <div class="col-sm-6 col-mb-4 col-lg-3">
-        {% thumbnail user.profile.image "300x300" crop="center" as img %}
-        <img class="img-thumbnail" src="{{ img.url }}">
-        {% endthumbnail %}
+<div class="container">
+  <h2 class="text-center" style="color: #495057;">User information {{ user.username }}</h2>
+  <div class="row mt-4">
+    <div class="col-md-4 d-flex align-items-center">
+      {% if user.profile.image %}
+      <img src="{{ user.profile.get_image_300x300 }}" alt="{{ user.username }}" class="img-fluid"
+        style="border-radius: 50%; width: 190px; height: 190px; margin: auto;">
+      {% else %}
+      <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}" class="img-fluid"
+        style="border-radius: 50%; width: 190px; height: 190px; margin: auto;">
+      {% endif %}
+    </div>
+    <div class="col-md-8 position-relative">
+      <div style="border-left: 2px solid #919aa3; height: 100%; position: absolute; left: 0; top: 0; bottom: 0;">
       </div>
-      <div class="col">
-        <div class="row">
-          <div class="col-3">
-            <p class="fs-6 fw-bold">{% trans "First Name" %}</p>
-          </div>
-          <div class="col">
-            <p class="fs-6 text-muted">
-              {{ user.first_name|default:'<span class="badge bg-primary">not specified</span>' }}
-            </p>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-3">
-            <p class="fs-6 fw-bold">{% trans "Last Name" %}</p>
-          </div>
-          <div class="col">
-            <p class="fs-6 text-muted">
-                {{ user.last_name|default:"<span class='badge bg-primary'>not specified</span>" }}
-            </p>
-          </div>
-        </div>
-      </div>
+      <p>Name: {{ user.first_name|default:"не указано" }}</p>
+      <p>Surname: {{ user.last_name|default:"не указано" }}</p>
+      <p>Email: {{ user.email|default:"не указано" }}</p>
     </div>
   </div>
 </div>

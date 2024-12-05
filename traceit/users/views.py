@@ -41,14 +41,14 @@ class SignUpView(django.views.generic.FormView):
         )
 
         msg_text = (
-            f"Вам необходимо активировать аккаунт в течение 12 часов после "
-            "регистрации. "
-            f"Для активации перейдите по ссылке, указанной в данном письме.\n"
-            f"Ссылка для активации: {activation_link}"
+            f"You need to activate the account within 12 hours after "
+            f"registration."
+            f"To activate, follow the link specified in this letter.\n"
+            f"Link for activation: {activation_link}"
         )
 
         django.core.mail.send_mail(
-            "Активация аккаунта",
+            "Activation of the account",
             msg_text,
             django.conf.settings.DJANGO_MAIL,
             [user.email],
@@ -74,7 +74,7 @@ class ActivateUserView(django.views.generic.View):
             )
         except django.contrib.auth.models.User.DoesNotExist:
             return django.http.HttpResponseNotFound(
-                "Пользователь не найден или время активации истекло",
+                "The user was not found.",
             )
 
         if (
@@ -86,7 +86,7 @@ class ActivateUserView(django.views.generic.View):
             return django.shortcuts.redirect("users:login")
 
         return django.http.HttpResponseNotFound(
-            "Пользователь не найден или время активации истекло",
+            "The user was not found or the activation time has expired.",
         )
 
 
@@ -104,8 +104,7 @@ class ReactivateUserView(django.views.generic.View):
         ):
             django.contrib.messages.error(
                 request,
-                "Ссылка для активации больше не действительна. Обратитесь в "
-                "поддержку.",
+                "The activation link is no longer valid. Contact in support.",
             )
             return django.shortcuts.redirect("users:login")
 
@@ -113,7 +112,7 @@ class ReactivateUserView(django.views.generic.View):
         profile.user.save()
         django.contrib.messages.success(
             request,
-            "Ваш аккаунт успешно активирован.",
+            "Your account is successfully activated.",
         )
         return django.shortcuts.redirect("users:login")
 

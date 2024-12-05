@@ -1,9 +1,11 @@
 {% extends "base.html" %}
-{% load i18n static %}
-<div class="container d-flex justify-content-center">
-  <div class="w-50">
-    <h1 class="fs-2 fw-bold text-center">{% trans "You have logged out. We will be waiting for you again!" %}</h1>
-    <p class="fs-5 text-muted">{% trans "You can always change your mind" %}</p>
-    <a class="btn d-grid gap-2 btn-lg btn-primary" href="{% url 'homepage:home' %}">{% trans "Go to the homepage" %}</a>
+
+{% block title %}Logout{% endblock %}
+{% block content %}
+<div class="container d-flex flex-column justify-content-center">
+  <h1 class="text-center" style="color: #495057;">You left the account.</h1>
+  <div class="d-flex justify-content-center">
+    <a href="{% url 'homepage:home' %}" class="btn btn-secondary">Home</a>
   </div>
 </div>
+{% endblock %}

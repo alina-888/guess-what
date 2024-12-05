@@ -6,8 +6,7 @@ import django.core.mail
 import django.core.management
 import django.db
 import django.urls
-import sorl
-
+import sorl.thumbnail
 
 __all__ = []
 
