@@ -23,4 +23,9 @@ urlpatterns = [
         game.views.GameView.as_view(),
         name="game-play",
     ),
+    django.urls.path(
+        "get_lobby_data/<uuid:code>/",
+        game.views.get_lobby_data,
+        name="get-lobby-data",
+    ),
 ]

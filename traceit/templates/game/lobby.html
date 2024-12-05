@@ -2,7 +2,67 @@
 
 {% block title %}Lobby{% endblock %}
 {% block content %}
-<h1 class="text-center" style="color: #495057;">[host_name]'s lobby</h1>
-<p>*There should be a link for friends(or a large button with an arrow back to copy the link again!!!), a table of players with the ability to delete, host_name written above..*</p>
-{% include "includes/form.html" with submit_value="Start the game"%}
+<h1 class="text-center" style="color: #495057;"> {{ game.host_name }}'s lobby</h1>
+{% if user.username == game.host_name.username %}
+<div class="text-center">
+    <button class="btn btn-primary text" id="copy">Copy link and share with friends!</button>
+    {% include "includes/form.html" with submit_value="Start the game"%}
+</div>
+{% else %}
+<h5 class="text-center" style="color: #495057;">Waiting for the host to start the game...</h1>
+{% endif %}
+<div id="player-list"></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const copyButton = document.getElementById("copy");
+    
+        copyButton.addEventListener("click", function () {
+            const currentUrl = window.location.href;
+    
+            navigator.clipboard.writeText(currentUrl).then(function () {
+                copyButton.textContent = "Copied!";
+            }).catch(function (error) {
+                console.error("Failed to copy the link:", error);
+                alert("Failed to copy the link.");
+            });
+        });
+    });      
+</script>
+
+<script>
+    window.onload = function() {
+        let get_data_url = "{% url 'game:get-lobby-data' game.code %}";
+
+        function draw_messages(data) {
+            console.log(data.players);
+            const playerList = document.getElementById('player-list');
+            if (playerList) {
+                playerList.innerHTML = '';
+
+                data.players.forEach(player => {
+                    const playerItem = document.createElement('li');
+                    playerItem.textContent = player.username;
+                    playerList.appendChild(playerItem);
+                });
+            } else {
+                console.error('Element #player-list not found!');
+            }
+        }
+
+        function ajax_get() {
+            return fetch(get_data_url, {
+                method: 'GET',
+            })
+            .then(response => response.json())
+            .then(data => draw_messages(data))
+            .catch(error => console.error('Ошибка:', error));
+        }
+
+        ajax_get();
+        setInterval(ajax_get, 5000);
+    }
+</script>
+
+
 {% endblock %}
