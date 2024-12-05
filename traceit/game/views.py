@@ -41,7 +41,7 @@ class LobbyView(django.views.View):
         if not request.user.is_authenticated:
             return django.http.HttpResponseForbidden(
                 "You need to log in to join the game",
-                )
+            )
 
         if not game.players.filter(id=request.user.id).exists():
             game.players.add(request.user)
