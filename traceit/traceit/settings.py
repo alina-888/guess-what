@@ -28,9 +28,10 @@ DEFAULT_USER_IS_ACTIVE = (
 )
 
 INSTALLED_APPS = [
-    "users.apps.UsersConfig",
     "about.apps.AboutConfig",
+    "game.apps.GameConfig",
     "homepage.apps.HomepageConfig",
+    "users.apps.UsersConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

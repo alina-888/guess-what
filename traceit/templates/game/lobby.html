@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Lobby{% endblock %}
+{% block content %}
+<h1 class="text-center" style="color: #495057;">[host_name]'s lobby</h1>
+<p>*There should be a link for friends(or a large button with an arrow back to copy the link again!!!), a table of players with the ability to delete, host_name written above..*</p>
+{% include "includes/form.html" with submit_value="Start the game"%}
+{% endblock %}
