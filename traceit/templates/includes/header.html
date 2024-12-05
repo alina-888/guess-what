@@ -10,10 +10,12 @@
         <a class="nav-link {% if request.path == '/' %}disabled{% endif %}"
           href="{% if request.path != '/' %}{% url 'homepage:home' %}{% endif %}">Home</a>
       </li>
-      <li class="nav-item {% if request.path == '/create_lobby/' %}active{% endif %}">
-        <a class="nav-link {% if request.path == '/create_lobby/' %}disabled{% endif %}"
-          href="{% if request.path != '/create_lobby/' %}{% url 'homepage:create-lobby' %}{% endif %}">Create lobby</a>
+      {% if user.is_authenticated %}
+      <li class="nav-item {% if request.path == '/game/create_lobby/' %}active{% endif %}">
+        <a class="nav-link {% if request.path == '/game/create_lobby/' %}disabled{% endif %}"
+          href="{% if request.path != '/game/create_lobby/' %}{% url 'game:create-lobby' %}{% endif %}">Create lobby</a>
       </li>
+      {% endif %}
       <li class="nav-item {% if request.path == '/about/' %}active{% endif %}">
         <a class="nav-link {% if request.path == '/about/' %}disabled{% endif %}"
           href="{% if request.path != '/about/' %}{% url 'about:description' %}{% endif %}">About</a>

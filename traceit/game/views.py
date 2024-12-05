@@ -2,20 +2,33 @@ import django.http
 import django.shortcuts
 import django.views
 
+import game.forms
 import game.models as game_models
 
 __all__ = []
 
 
-class GameSettingsView(django.views.View):
+class CreateLobbyView(django.views.View):
     def get(self, request):
-        return django.shortcuts.render(request, "game/settings.html")
+        form = game.forms.CreateLobbyForm()
+        return django.shortcuts.render(
+            request,
+            "game/create_lobby.html",
+            {"form": form},
+        )
 
     def post(self, request):
-        host_name = request.user
-        game = game_models.Game.objects.create(host_name=host_name)
-        return django.shortcuts.HttpResponseRedirect(
-            f"/game/lobby/{game.code}/",
+        form = game.forms.CreateLobbyForm(request.POST)
+        if form.is_valid():
+            lobby = form.save(commit=False)
+            lobby.host_name = request.user
+            lobby.save()
+            return django.shortcuts.redirect(f"/game/lobby/{lobby.code}/")
+
+        return django.shortcuts.render(
+            request,
+            "game/create_lobby.html",
+            {"form": form},
         )
 
 
@@ -36,15 +49,10 @@ class GameView(django.views.View):
 
 class LobbyView(django.views.View):
     def get(self, request, code):
-        game = game_models.Game.objects.get(code=code)
-
         if not request.user.is_authenticated:
             return django.http.HttpResponseForbidden(
                 "You need to log in to join the game",
             )
-
-        if not game.players.filter(id=request.user.id).exists():
-            game.players.add(request.user)
 
         return django.shortcuts.render(
             request,

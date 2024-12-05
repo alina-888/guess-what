@@ -19,10 +19,6 @@ class Game(django.db.models.Model):
         editable=False,
         unique=True,
     )
-    created_on = django.db.models.DateTimeField(
-        verbose_name="creation date",
-        auto_now_add=True,
-    )
     host_name = django.db.models.ForeignKey(
         django.contrib.auth.models.User,
         on_delete=django.db.models.CASCADE,
@@ -31,11 +27,11 @@ class Game(django.db.models.Model):
     )
     players = django.db.models.ManyToManyField(
         django.contrib.auth.models.User,
-        related_name="joined_games",
+        related_name="games_joined",
         verbose_name="players",
     )
     round_time = django.db.models.IntegerField(
-        verbose_name="time of the game",
+        verbose_name="drawing time",
         default=60,
     )
     status = django.db.models.CharField(
@@ -50,4 +46,40 @@ class Game(django.db.models.Model):
         verbose_name_plural = "games"
 
     def __str__(self):
-        return self.name[:25]
+        return str(self.code)
+
+
+class Lobby(django.db.models.Model):
+    code = django.db.models.UUIDField(
+        verbose_name="uuid",
+        default=uuid.uuid4,
+        editable=False,
+        unique=True,
+    )
+    created_on = django.db.models.DateTimeField(
+        verbose_name="creation date",
+        auto_now_add=True,
+    )
+    host_name = django.db.models.ForeignKey(
+        django.contrib.auth.models.User,
+        on_delete=django.db.models.CASCADE,
+        related_name="hosted_lobbie",
+        verbose_name="host",
+    )
+    player_count = django.db.models.PositiveIntegerField(
+        verbose_name="player count",
+        default=2,
+    )
+    round_time = django.db.models.PositiveIntegerField(
+        verbose_name="drawing time",
+        default=60,
+    )
+    status = django.db.models.CharField(
+        verbose_name="game status",
+        max_length=15,
+        choices=STATUS_CHOICES,
+        default="not_started",
+    )
+
+    def __str__(self):
+        return str(self.code)
