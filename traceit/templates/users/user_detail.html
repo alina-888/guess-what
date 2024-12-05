@@ -8,7 +8,7 @@
   <div class="row mt-4">
     <div class="col-md-4 d-flex align-items-center">
       {% if user.profile.image %}
-      <img src="{{ user.profile.get_image_x300.url }}" alt="{{ user.username }}" class="img-fluid"
+      <img src="{{ user.profile.get_image_300x300.url }}" alt="{{ user.username }}" class="img-fluid"
         style="border-radius: 50%; width: 190px; height: 190px; margin: auto;">
       {% else %}
       <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}" class="img-fluid"

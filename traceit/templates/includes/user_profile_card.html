@@ -1,14 +1,12 @@
 {% load static %}
-
 <div class="card border-secondary mb-5" style="background-color: #5058c1; height: 400px; width: 300px;">
-    {% if user.profile.image %}
-        <img src="{{ user.profile.get_image_x300.url }}" alt="{{ user.username }}" class="card-img-top">
-    {% else %}
-        <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}" class="card-img-top">
-    {% endif %}
-    <div class="card-body">
-        <h4 style="color: #ffffff;">{{ user.username }}</h4>
-    
-      <a href="{% url 'users:user_detail' user.id %}" class="btn btn-secondary w-50">Read more</a>
-    </div>
+  {% if user.profile.image %}
+  <img src="{{ user.profile.get_image_300x300.url }}" alt="{{ user.username }}" class="card-img-top">
+  {% else %}
+  <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}" class="card-img-top">
+  {% endif %}
+  <div class="card-body centered flex-centered">
+    <h4 style="color: #ffffff;">{{ user.username }}</h4>
+    <a href="{% url 'users:user_detail' user.id %}" class="btn btn-info w-50">Read more</a>
+  </div>
 </div>

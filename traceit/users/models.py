@@ -97,7 +97,7 @@ class Profile(django.db.models.Model):
             fail_silently=False,
         )
 
-    def get_image_x300(self):
+    def get_image_300x300(self):
         return sorl.thumbnail.get_thumbnail(
             self.image,
             "300x300",
@@ -108,7 +108,7 @@ class Profile(django.db.models.Model):
     def image_tmb(self):
         if self.image:
             return django.utils.safestring.mark_safe(
-                f'<img src="{self.get_image_x300().url}">',
+                f'<img src="{self.get_image_300x300().url}">',
             )
 
         return "изображения нет"

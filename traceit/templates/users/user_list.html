@@ -4,20 +4,15 @@
 {% block title %}Users{% endblock %}
 {% block content %}
 <div class="container">
-  <h1 class="" style="color: #495057;">Users</h1>
+  <h1 style="color: #495057;">Users</h1>
   <div class="row justify-content-center">
     {% for user in users %}
     <div class="col-md-6 col-sm-12 col-12 col-lg-4">
-
-        {% include "includes/user_profile_card.html" %}     
-
+      {% include "includes/user_profile_card.html" %}
     </div>
     {% empty %}
     <h4 class="text-center" style="color: #495057;">No active users.</h4>
     {% endfor %}
   </div>
 </div>
-
-
-  
-  {% endblock %}
+{% endblock %}
