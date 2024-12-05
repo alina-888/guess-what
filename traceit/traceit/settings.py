@@ -19,10 +19,13 @@ DEBUG = DEBUG_ENV in trigger_words
 HOSTS = "localhost,127.0.0.1"
 ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", HOSTS).split(",")
 
-DEFAULT_USER_IS_ACTIVE = os.getenv(
-    "DJANGO_DEFAULT_USER_IS_ACTIVE",
-    str(DEBUG),
-) in trigger_words
+DEFAULT_USER_IS_ACTIVE = (
+    os.getenv(
+        "DJANGO_DEFAULT_USER_IS_ACTIVE",
+        str(DEBUG),
+    )
+    in trigger_words
+)
 
 INSTALLED_APPS = [
     "users.apps.UsersConfig",
