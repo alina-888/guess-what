@@ -8,7 +8,7 @@
 <div class="row">
 <div class="my-2 text-center">
   {% if user.profile.image %}
-  <img src="{{ user.profile.get_image_300x300 }}" alt="{{ user.username }}" class="img-fluid">
+  <img src="{{ user.profile.get_image_x300.url }}" alt="{{ user.username }}" class="img-fluid">
   {% else %}
   <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}" class="img-fluid">
   {% endif %}
