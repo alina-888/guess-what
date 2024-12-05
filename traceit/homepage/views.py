@@ -13,4 +13,4 @@ class HomeView(django.views.View):
 
 class CreateLobbyView(django.views.View):
     def get(self, request):
-        return django.shortcuts.render(request, "homepage/lobby.html")
+        return django.shortcuts.render(request, "homepage/create_lobby.html")
