@@ -70,4 +70,5 @@ def get_lobby_data(request, code):
                 "username": player.username,
             },
         )
+
     return django.http.JsonResponse({"players": players_data})
