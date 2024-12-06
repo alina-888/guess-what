@@ -34,7 +34,7 @@ class CreateLobbyView(django.views.View):
 
 class GameView(django.views.View):
     def get(self, request, code):
-        game = game_models.Game.objects.get(code=code)
+        game = game_models.Game.objects.get(uuid_code=code)
         if game.status == "Not started" and len(game.players) >= 2:
             return django.shortcuts.render(
                 request,
@@ -62,8 +62,7 @@ class LobbyView(django.views.View):
 
 
 def get_lobby_data(request, code):
-    game = game_models.Game.objects.get(code=code)
-
+    game = game_models.Game.objects.get(uuid_code=code)
     players_data = []
     for player in game.players.all():
         players_data.append(
@@ -71,5 +70,4 @@ def get_lobby_data(request, code):
                 "username": player.username,
             },
         )
-
     return django.http.JsonResponse({"players": players_data})

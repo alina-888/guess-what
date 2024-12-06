@@ -13,5 +13,5 @@ class StaticUrlTests(django.test.TestCase):
         self.assertEqual(
             response.status_code,
             http.HTTPStatus.OK,
-            "URL '/create_lobby/' не возвращает статус 200 OK.",
+            "URL '/game/create_lobby/' не возвращает статус 200 OK.",
         )
