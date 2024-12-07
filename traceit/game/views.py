@@ -2,15 +2,16 @@ import django.http
 import django.shortcuts
 import django.views
 
-import game.forms
+import game.forms as game_forms
+
 import game.models as game_models
 
 __all__ = []
 
 
-class CreateLobbyView(django.views.View):
+class GameSettingsView(django.views.View):
     def get(self, request):
-        form = game.forms.CreateLobbyForm()
+        form = game_forms.CreateLobbyForm()
         return django.shortcuts.render(
             request,
             "game/create_lobby.html",
@@ -18,12 +19,15 @@ class CreateLobbyView(django.views.View):
         )
 
     def post(self, request):
-        form = game.forms.CreateLobbyForm(request.POST)
+        form = game_forms.CreateLobbyForm(request.POST)
         if form.is_valid():
-            lobby = form.save(commit=False)
-            lobby.host_name = request.user
-            lobby.save()
-            return django.shortcuts.redirect(f"/game/lobby/{lobby.code}/")
+            game = game_models.Game.objects.create(
+                host_name=request.user,
+                round_time=form.cleaned_data["round_time"],
+            )
+            return django.shortcuts.HttpResponseRedirect(
+                f"/game/lobby/{game.code}/",
+            )
 
         return django.shortcuts.render(
             request,
@@ -34,25 +38,42 @@ class CreateLobbyView(django.views.View):
 
 class GameView(django.views.View):
     def get(self, request, code):
-        game = game_models.Game.objects.get(uuid_code=code)
-        if game.status == "Not started" and len(game.players) >= 2:
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
+
+        if game.status == "in_progress":
             return django.shortcuts.render(
                 request,
                 "game/play.html",
                 {"game": game},
             )
 
-        return django.shortcuts.HttpResponseRedirect(
-            "/game/lobby/" + code + "/",
-        )
+        return django.shortcuts.HttpResponseRedirect(f"/game/lobby/{code}/")
+
+    def post(self, request, code):
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
+
+        if request.user != game.host_name:
+            return django.http.HttpResponseForbidden(
+                "Only the host can start the game.",
+            )
+
+        game.status = "in_progress"
+        game.save()
+
+        return django.shortcuts.HttpResponseRedirect(f"/game/{code}/")
 
 
 class LobbyView(django.views.View):
     def get(self, request, code):
+        game = game_models.Game.objects.get(code=code)
+
         if not request.user.is_authenticated:
             return django.http.HttpResponseForbidden(
                 "You need to log in to join the game",
             )
+
+        if not game.players.filter(id=request.user.id).exists():
+            game.players.add(request.user)
 
         return django.shortcuts.render(
             request,
@@ -62,7 +83,8 @@ class LobbyView(django.views.View):
 
 
 def get_lobby_data(request, code):
-    game = game_models.Game.objects.get(uuid_code=code)
+    game = game_models.Game.objects.get(code=code)
+
     players_data = []
     for player in game.players.all():
         players_data.append(
@@ -71,4 +93,9 @@ def get_lobby_data(request, code):
             },
         )
 
-    return django.http.JsonResponse({"players": players_data})
+    return django.http.JsonResponse(
+        {
+            "players": players_data,
+            "status": game.status,
+        },
+    )

@@ -2,12 +2,15 @@ import django.urls
 
 import game.views
 
+__all__ = []
+
+
 app_name = "game"
 
 urlpatterns = [
     django.urls.path(
-        "create_lobby/",
-        game.views.CreateLobbyView.as_view(),
+        "settings/",
+        game.views.GameSettingsView.as_view(),
         name="create-lobby",
     ),
     django.urls.path(

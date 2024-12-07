@@ -6,7 +6,10 @@
 {% if user.username == game.host_name.username %}
 <div class="text-center">
     <button class="btn btn-primary text" id="copy">Copy link and share with friends!</button>
-    {% include "includes/form.html" with submit_value="Start the game"%}
+    <form method="POST" action="{% url 'game:game-play' game.code %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary text">Start Game</button>
+    </form>
 </div>
 {% else %}
 <h5 class="text-center" style="color: #495057;">Waiting for the host to start the game...</h1>
@@ -31,38 +34,62 @@
 </script>
 
 <script>
-    window.onload = function() {
-        let get_data_url = "{% url 'game:get-lobby-data' game.code %}";
+    window.onload = function () {
+        const get_data_url = "{% url 'game:get-lobby-data' game.code %}";
+        const playerList = document.getElementById('player-list');
+        const gameCode = "{{ game.code }}";
+        let intervalId = null;
+        const abortController = new AbortController();
 
-        function draw_messages(data) {
-            console.log(data.players);
-            const playerList = document.getElementById('player-list');
-            if (playerList) {
-                playerList.innerHTML = '';
-
-                data.players.forEach(player => {
-                    const playerItem = document.createElement('li');
-                    playerItem.textContent = player.username;
-                    playerList.appendChild(playerItem);
-                });
-            } else {
+        function drawMessages(data) {
+            if (!playerList) {
                 console.error('Element #player-list not found!');
+                return data;
+            }
+
+            playerList.innerHTML = '';
+
+            data.players.forEach(player => {
+                const playerItem = document.createElement('li');
+                playerItem.textContent = player.username;
+                playerList.appendChild(playerItem);
+            });
+
+            return data; // Возвращаем данные для следующей функции
+        }
+
+        function checkGameStatus(data) {
+            if (data.status === "in_progress") {
+                clearInterval(intervalId); // Останавливаем интервал
+                abortController.abort(); // Прекращаем текущие запросы
+                window.location.href = `/game/${gameCode}/`; // Переход на игровую страницу
             }
         }
 
-        function ajax_get() {
-            return fetch(get_data_url, {
+        function fetchLobbyData() {
+            fetch(get_data_url, {
                 method: 'GET',
+                signal: abortController.signal, // Указываем сигнал для управления запросом
             })
-            .then(response => response.json())
-            .then(data => draw_messages(data))
-            .catch(error => console.error('Ошибка:', error));
+                .then(response => response.json())
+                .then(data => drawMessages(data))
+                .then(data => checkGameStatus(data))
+                .catch(error => {
+                    if (error.name === 'AbortError') {
+                        console.log('Request aborted.');
+                    } else {
+                        console.error('Ошибка:', error);
+                    }
+                });
         }
 
-        ajax_get();
-        setInterval(ajax_get, 5000);
-    }
+        // Стартуем интервал и сразу же делаем первый запрос
+        intervalId = setInterval(fetchLobbyData, 5000);
+        fetchLobbyData();
+    };
 </script>
+
+
 
 
 {% endblock %}
