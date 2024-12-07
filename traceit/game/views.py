@@ -3,7 +3,6 @@ import django.shortcuts
 import django.views
 
 import game.forms as game_forms
-
 import game.models as game_models
 
 __all__ = []
