@@ -55,21 +55,21 @@
                 playerList.appendChild(playerItem);
             });
 
-            return data; // Возвращаем данные для следующей функции
+            return data;
         }
 
         function checkGameStatus(data) {
             if (data.status === "in_progress") {
-                clearInterval(intervalId); // Останавливаем интервал
-                abortController.abort(); // Прекращаем текущие запросы
-                window.location.href = `/game/${gameCode}/`; // Переход на игровую страницу
+                clearInterval(intervalId);
+                abortController.abort();
+                window.location.href = `/game/${gameCode}/`;
             }
         }
 
         function fetchLobbyData() {
             fetch(get_data_url, {
                 method: 'GET',
-                signal: abortController.signal, // Указываем сигнал для управления запросом
+                signal: abortController.signal,
             })
                 .then(response => response.json())
                 .then(data => drawMessages(data))
@@ -83,7 +83,6 @@
                 });
         }
 
-        // Стартуем интервал и сразу же делаем первый запрос
         intervalId = setInterval(fetchLobbyData, 5000);
         fetchLobbyData();
     };
