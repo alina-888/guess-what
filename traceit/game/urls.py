@@ -28,4 +28,9 @@ urlpatterns = [
         game.views.get_lobby_data,
         name="get-lobby-data",
     ),
+    django.urls.path(
+        "kick/<uuid:code>/",
+        game.views.KickPlayerView.as_view(),
+        name="kick-player",
+    ),
 ]

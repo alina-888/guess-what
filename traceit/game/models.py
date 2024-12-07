@@ -13,6 +13,9 @@ STATUS_CHOICES = [
 
 
 class Game(django.db.models.Model):
+    def is_lobby_full(self):
+        return self.players.count() >= self.player_count
+
     code = django.db.models.UUIDField(
         verbose_name="uuid",
         default=uuid.uuid4,
