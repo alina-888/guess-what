@@ -29,6 +29,7 @@ DEFAULT_USER_IS_ACTIVE = (
 
 INSTALLED_APPS = [
     "about.apps.AboutConfig",
+    "drawing.apps.DrawingConfig",
     "game.apps.GameConfig",
     "homepage.apps.HomepageConfig",
     "users.apps.UsersConfig",

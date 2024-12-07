@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Drawing{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/drawing.css' %}">
+<div class="controls">
+  <label for="color">Цвет:</label>
+  <input type="color" id="color" value="#000000">
+  <label for="size">Размер кисти:</label>
+  <input type="range" id="size" value="5" min="1" max="20">
+  <button id="eraser">Ластик</button>
+  <button id="save">Сохранить</button>
+  <input type="file" id="load" accept="image/*">
+</div>
+<canvas id="canvas" width="800" height="600"></canvas>
+
+<script src="{% static 'js/drawing.js' %}"></script>
