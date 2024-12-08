@@ -16,43 +16,9 @@ STATUS_CHOICES = [
 
 
 class Game(django.db.models.Model):
-    code = django.db.models.UUIDField(
-        verbose_name="uuid",
-        default=uuid.uuid4,
-        editable=False,
-        unique=True,
-    )
-    host_name = django.db.models.ForeignKey(
-        django.contrib.auth.models.User,
-        on_delete=django.db.models.CASCADE,
-        related_name="hosted_games",
-        verbose_name="host",
-    )
-    players = django.db.models.ManyToManyField(
-        django.contrib.auth.models.User,
-        related_name="games_joined",
-        verbose_name="players",
-    )
-    round_time = django.db.models.IntegerField(
-        verbose_name="drawing time",
-        default=60,
-    )
-    status = django.db.models.CharField(
-        verbose_name="game status",
-        max_length=15,
-        choices=STATUS_CHOICES,
-        default="not_started",
-    )
+    def is_lobby_full(self):
+        return self.players.count() >= self.player_count
 
-    class Meta:
-        verbose_name = "game"
-        verbose_name_plural = "games"
-
-    def __str__(self):
-        return str(self.code)
-
-
-class Lobby(django.db.models.Model):
     code = django.db.models.UUIDField(
         verbose_name="uuid",
         default=uuid.uuid4,
@@ -62,19 +28,21 @@ class Lobby(django.db.models.Model):
     created_on = django.db.models.DateTimeField(
         verbose_name="creation date",
         auto_now_add=True,
+        null=True,
     )
     host_name = django.db.models.ForeignKey(
         django.contrib.auth.models.User,
         on_delete=django.db.models.CASCADE,
-        related_name="hosted_lobbie",
+        related_name="hosted_games",
         verbose_name="host",
     )
-    player_count = django.db.models.PositiveIntegerField(
-        verbose_name="player count",
-        default=2,
+    players = django.db.models.ManyToManyField(
+        django.contrib.auth.models.User,
+        related_name="joined_games",
+        verbose_name="players",
     )
-    round_time = django.db.models.PositiveIntegerField(
-        verbose_name="drawing time",
+    round_time = django.db.models.IntegerField(
+        verbose_name="time of the game",
         default=60,
     )
     status = django.db.models.CharField(
@@ -83,6 +51,14 @@ class Lobby(django.db.models.Model):
         choices=STATUS_CHOICES,
         default="not_started",
     )
+    player_count = django.db.models.PositiveIntegerField(
+        verbose_name="player count",
+        default=2,
+    )
+
+    class Meta:
+        verbose_name = "game"
+        verbose_name_plural = "games"
 
     def __str__(self):
-        return str(self.code)
+        return self.name[:25]

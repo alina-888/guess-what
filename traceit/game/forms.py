@@ -10,10 +10,10 @@ class CreateLobbyForm(django.forms.ModelForm):
         super().__init__(*args, **kwargs)
 
     class Meta:
-        model = game.models.Lobby
+        model = game.models.Game
         fields = ("player_count", "round_time")
-        player_count_field = game.models.Lobby.player_count.field.name
-        round_time_field = game.models.Lobby.round_time.field.name
+        player_count_field = game.models.Game.player_count.field.name
+        round_time_field = game.models.Game.round_time.field.name
         widgets = {
             player_count_field: django.forms.NumberInput(
                 attrs={
