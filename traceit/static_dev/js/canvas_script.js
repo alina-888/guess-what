@@ -1,3 +1,4 @@
+// Настройки
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const colorPicker = document.getElementById('color');
@@ -9,28 +10,62 @@ const loadInput = document.getElementById('load');
 let drawing = false;
 let currentColor = colorPicker.value;
 let brushSize = parseInt(sizeInput.value, 10);
-let isErasing = false;
+let erasing = false;
+let lastX = 0;
+let lastY = 0;
 
-// Начало рисования
+// Функция начала рисования
 canvas.addEventListener('mousedown', (e) => {
     drawing = true;
-    draw(e.offsetX, e.offsetY, true);
+    lastX = e.offsetX;
+    lastY = e.offsetY;
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
 });
 
+// Функция рисования
 canvas.addEventListener('mousemove', (e) => {
     if (!drawing) return;
-    draw(e.offsetX, e.offsetY, false);
+
+    const x = e.offsetX;
+    const y = e.offsetY;
+
+    ctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = currentColor;
+
+    // Сглаживание линий
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+    ctx.fillStyle = currentColor;
+    ctx.fill();
+
+    lastX = x;
+    lastY = y;
 });
 
+// Остановка рисования
 canvas.addEventListener('mouseup', () => {
     drawing = false;
-    ctx.beginPath(); // Сброс пути
+    ctx.closePath();
+});
+
+// Остановка рисования при выходе мыши
+canvas.addEventListener('mouseout', () => {
+    drawing = false;
+    ctx.closePath();
 });
 
 // Обновление цвета
 colorPicker.addEventListener('input', () => {
     currentColor = colorPicker.value;
-    isErasing = false;
+    erasing = false;
 });
 
 // Обновление размера кисти
@@ -40,7 +75,7 @@ sizeInput.addEventListener('input', () => {
 
 // Ластик
 eraserButton.addEventListener('click', () => {
-    isErasing = true;
+    erasing = true;
 });
 
 // Сохранение изображения
@@ -67,25 +102,3 @@ loadInput.addEventListener('change', (e) => {
     };
     reader.readAsDataURL(file);
 });
-
-// Функция рисования
-function draw(x, y, start) {
-    ctx.fillStyle = isErasing ? '#ffffff' : currentColor;
-    ctx.lineWidth = brushSize;
-    ctx.lineCap = 'round';
-
-    if (isErasing) {
-        ctx.globalCompositeOperation = 'destination-out'; // Стирание
-    } else {
-        ctx.globalCompositeOperation = 'source-over'; // Обычное рисование
-    }
-
-    if (start) {
-        ctx.beginPath();
-        ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2); // Круглая точка в начале
-        ctx.fill();
-    } else {
-        ctx.lineTo(x, y);
-        ctx.stroke();
-    }
-}

@@ -7,7 +7,10 @@ __all__ = []
 
 STATUS_CHOICES = [
     ("not_started", "Not started"),
-    ("in_progress", "In progress"),
+    ("drawing1", "Drawing 1"),
+    ("drawing2", "Drawing 2"),
+    ("guessing", "Guessing"),
+    ("voting", "Voting"),
     ("done", "Done"),
 ]
 

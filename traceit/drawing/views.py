@@ -1,3 +1,7 @@
-from django.shortcuts import render
+import django.views
 
-# Create your views here.
+__all__ = []
+
+
+class DrawView(django.views.generic.TemplateView):
+    template_name = "drawing/drawing.html"
