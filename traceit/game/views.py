@@ -13,6 +13,7 @@ import game.models as game_models
 __all__ = []
 
 
+
 class GameSettingsView(django.views.View):
     def get(self, request):
         form = game_forms.CreateLobbyForm()
@@ -26,7 +27,7 @@ class GameSettingsView(django.views.View):
         form = game_forms.CreateLobbyForm(request.POST)
         if form.is_valid():
             game = game_models.Game.objects.create(
-                host_name=request.user,
+                host=request.user.id,
                 round_time=form.cleaned_data["round_time"],
                 player_count=form.cleaned_data["player_count"],
             )
@@ -41,13 +42,13 @@ class GameSettingsView(django.views.View):
         )
 
 
-class GameView(django.views.View):
+class GameLobbyView(django.views.View):
     def get(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if (
-            game.status == "in_progress"
-            and game.players.count() == game.player_count
+            game.status == game_models.STATUS_CHOICES.drawing1
+            # and game.players.count() == game.player_count
         ):
             return django.shortcuts.render(
                 request,
@@ -60,12 +61,13 @@ class GameView(django.views.View):
     def post(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
-        if request.user != game.host_name:
+        if request.user != game.host:
             return django.http.HttpResponseForbidden(
                 "Only the host can start the game.",
             )
 
-        game.status = "in_progress"
+        game.status = game_models.STATUS_CHOICES.drawing1
+
         game.save()
 
         return django.shortcuts.HttpResponseRedirect(f"/game/{code}/")
@@ -107,7 +109,7 @@ class KickPlayerView(django.views.View):
     def post(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
-        if game.host_name != request.user:
+        if game.host != request.user:
             return django.http.JsonResponse(
                 {"error": "You are not a host!"},
                 status=403,

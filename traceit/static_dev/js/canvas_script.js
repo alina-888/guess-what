@@ -80,11 +80,34 @@ eraserButton.addEventListener('click', () => {
 
 // Сохранение изображения
 saveButton.addEventListener('click', () => {
-    const link = document.createElement('a');
-    link.download = 'drawing.png';
-    link.href = canvas.toDataURL();
-    link.click();
+canvas.toBlob(function(blob) {
+        // Create a FormData object
+        const formData = new FormData();
+        formData.append('drawing', blob, 'drawing.png');
+
+        // Send the request to the server
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')  // Important for Django CSRF protection
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // Redirect or handle successful save
+                window.location.href = `/game/lobby/${gameCode}/`;
+            } else {
+                // Handle errors
+                console.error('Save failed');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }, 'image/png');
 });
+
 
 // Загрузка изображения
 loadInput.addEventListener('change', (e) => {
@@ -102,3 +125,20 @@ loadInput.addEventListener('change', (e) => {
     };
     reader.readAsDataURL(file);
 });
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');

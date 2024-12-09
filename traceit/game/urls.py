@@ -9,7 +9,7 @@ app_name = "game"
 
 urlpatterns = [
     django.urls.path(
-        "settings/",
+        "create/",
         game.views.GameSettingsView.as_view(),
         name="create-lobby",
     ),
@@ -20,7 +20,7 @@ urlpatterns = [
     ),
     django.urls.path(
         "<uuid:code>/",
-        game.views.GameView.as_view(),
+        game.views.GameLobbyView.as_view(),
         name="game-play",
     ),
     django.urls.path(

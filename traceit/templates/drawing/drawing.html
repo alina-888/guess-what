@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Drawing{% endblock %}
 {% block content %}
+{% csrf_token %}
 <link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
 
 <div class="controls">
