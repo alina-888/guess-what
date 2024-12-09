@@ -4,6 +4,8 @@
 
 {% block title %}Lobby{% endblock %}
 {% block content %}
+{% if game.status == 'not_started' %}
+
 <h1 class="text-center" style="color: #495057;"> {{ game.host_name }}'s lobby</h1>
 
 {% if user.username == game.host_name.username %}
@@ -64,6 +66,7 @@
 
         function drawMessages(data) {
             const playerTable = document.getElementById("player-table").getElementsByTagName("tbody")[0];
+            console.log(data);
 
             if (!playerTable) {
                 console.error("Table of players not found!");
@@ -122,7 +125,19 @@
                 abortController.abort();
                 window.location.href = `/game/${gameCode}/`;
             }
+            return data
         }
+
+        function checkIsFull(data) {
+            const start_btn = document.getElementById("startbtn");
+            if (data.is_full === true) {
+                start_btn.removeAttribute('disabled');
+            } else {
+                start_btn.setAttribute('disabled', '');
+            }
+            return data;
+        }
+        
 
         function fetchLobbyData() {
             fetch(get_data_url, {
@@ -132,6 +147,7 @@
                 .then(response => response.json())
                 .then(data => drawMessages(data))
                 .then(data => checkGameStatus(data))
+                .then(data => checkIsFull(data))
                 .catch(error => {
                     if (error.name === 'AbortError') {
                         console.log('Request aborted.');
@@ -145,5 +161,9 @@
         fetchLobbyData();
     };
 </script>
+
+{% else %}
+<h1 class="text-center"> The game has already started! </h1>
+{% endif %}
 
 {% endblock %}

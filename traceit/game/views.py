@@ -1,5 +1,6 @@
 import json
 
+import django.contrib
 import django.http
 import django.shortcuts
 import django.utils.decorators
@@ -138,6 +139,6 @@ def get_lobby_data(request, code):
         {
             "players": players_data,
             "status": game.status,
-            "is_full": game.players.count == game.player_count,
+            "is_full": game.players.count() == game.player_count,
         },
     )
