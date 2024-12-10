@@ -20,7 +20,7 @@ class DrawView(django.views.generic.TemplateView):
     def get(self, request, *args, **kwargs):
         # game = django.shortcuts.get_object_or_404(game.models.Game, code=kwargs["code"])
         # TODO remove me - that;s for testing
-        game1 = game.models.Game(\
+        game1 = game.models.Game(
             id=123,
             host=request.user,
             round_time=10,
@@ -28,17 +28,22 @@ class DrawView(django.views.generic.TemplateView):
         )
 
         game1.status = game.models.Game.GameStatus.DRAWING1
-        game1.tasks.create(artist1=request.user)
 
-        if game.status == game.models.Game.GameStatus.DRAWING1:
-            task = game.tasks.get(artist1=request.user)
-        elif game.status == game.models.Game.GameStatus.DRAWING2:
-            task = game.tasks.get(artist2=request.user)
+        task = game.models.Task(
+            game=game1,
+            artist1=request.user,
+            artist2=request.user,)
+        task.save()
+
+        if game1.status == game.models.Game.GameStatus.DRAWING1:
+            task = game1.tasks.get(artist1=request.user)
+        elif game1.status == game.models.Game.GameStatus.DRAWING2:
+            task = game1.tasks.get(artist2=request.user)
         else:
             return django.shortcuts.HttpResponseRedirect(f"/game/lobby/{game.code}/")
 
         context = {
-            "game": game,
+            "game": game1,
             "task": task,
         }
 
