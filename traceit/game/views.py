@@ -11,9 +11,7 @@ import game.forms as game_forms
 import game.models as game_models
 
 
-
 __all__ = []
-
 
 
 class GameSettingsView(django.views.View):
@@ -49,7 +47,8 @@ class GameLobbyView(django.views.View):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if (
-            game.status == game_models.Game.GameStatus.DRAWING1
+            game.status
+            == game_models.Game.GameStatus.DRAWING1
             # and game.players.count() == game.player_count
         ):
             return django.shortcuts.render(

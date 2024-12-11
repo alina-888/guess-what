@@ -6,17 +6,33 @@ import django.db
 __all__ = []
 
 
-
 class Game(django.db.models.Model):
 
     class GameStatus(django.db.models.TextChoices):
-        NOT_STARTED = "NS", "Not started",
-        DRAWING1 = "D1", "Drawing 1",
-        DRAWING2 = "D2", "Drawing 2",
-        GUESS = "GS", "Guessing",
-        VOTE = "VT", "Voting",
-        DONE = "DN", "Done",
-
+        NOT_STARTED = (
+            "NS",
+            "Not started",
+        )
+        DRAWING1 = (
+            "D1",
+            "Drawing 1",
+        )
+        DRAWING2 = (
+            "D2",
+            "Drawing 2",
+        )
+        GUESS = (
+            "GS",
+            "Guessing",
+        )
+        VOTE = (
+            "VT",
+            "Voting",
+        )
+        DONE = (
+            "DN",
+            "Done",
+        )
 
     def is_lobby_full(self):
         return self.players.count() >= self.player_count

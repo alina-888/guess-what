@@ -7,8 +7,6 @@ import game.models
 __all__ = []
 
 
-
-
 class DrawView(django.views.generic.TemplateView):
     template_name = "drawing/drawing.html"
     # TODO populate context with game data
@@ -18,15 +16,18 @@ class DrawView(django.views.generic.TemplateView):
     # task2 + drawing I
 
     def get(self, request, code):
-        curr_game = django.shortcuts.get_object_or_404(game.models.Game, code=code)
-
+        curr_game = django.shortcuts.get_object_or_404(
+            game.models.Game, code=code,
+        )
 
         if curr_game.status == game.models.Game.GameStatus.DRAWING1:
             task = curr_game.tasks.get(artist1=request.user)
         elif curr_game.status == game.models.Game.GameStatus.DRAWING2:
             task = curr_game.tasks.get(artist2=request.user)
         else:
-            return django.shortcuts.HttpResponseRedirect(f"/game/lobby/{game.code}/")
+            return django.shortcuts.HttpResponseRedirect(
+                f"/game/lobby/{game.code}/",
+            )
 
         context = {
             "game": curr_game,
@@ -36,7 +37,9 @@ class DrawView(django.views.generic.TemplateView):
         return django.shortcuts.render(request, self.template_name, context)
 
     def post(self, request, code):
-        curr_game = django.shortcuts.get_object_or_404(game.models.Game, code=code)
+        curr_game = django.shortcuts.get_object_or_404(
+            game.models.Game, code=code,
+        )
         if curr_game.status == game.models.Game.GameStatus.DRAWING1:
             task = curr_game.tasks.get(artist1=request.user)
             task.drawing1 = request.FILES["drawing"]
@@ -49,4 +52,6 @@ class DrawView(django.views.generic.TemplateView):
             # TODO add artist2_finished
             task.save()
 
-        return django.shortcuts.HttpResponseRedirect(f"/game/lobby/{curr_game.code}/")
+        return django.shortcuts.HttpResponseRedirect(
+            f"/game/lobby/{curr_game.code}/",
+        )

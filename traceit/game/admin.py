@@ -4,6 +4,7 @@ import game.models
 
 __all__ = []
 
+
 @django.contrib.admin.register(game.models.Game)
 class GameAdmin(django.contrib.admin.ModelAdmin):
     list_display = ("code", "host", "status", "round_time", "player_count")
@@ -13,9 +14,14 @@ class GameAdmin(django.contrib.admin.ModelAdmin):
     ordering = ("code",)
     filter_horizontal = ("players",)
 
+
 @django.contrib.admin.register(game.models.Task)
 class TaskAdmin(django.contrib.admin.ModelAdmin):
-    list_display = ("game", "noun", "adjective",)
+    list_display = (
+        "game",
+        "noun",
+        "adjective",
+    )
     search_fields = ("game__code",)
     ordering = ("game",)
     list_filter = ("game",)
