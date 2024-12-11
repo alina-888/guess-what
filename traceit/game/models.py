@@ -10,12 +10,12 @@ __all__ = []
 class Game(django.db.models.Model):
 
     class GameStatus(django.db.models.TextChoices):
-        NOT_STARTED = ("NS", "Not started"),
-        DRAWING1 =  ("D1", "Drawing 1"),
-        DRAWING2 =  ("D2", "Drawing 2"),
-        GUESS = ("GS", "Guessing"),
-        VOTE = ("VT", "Voting"),
-        DONE = ("DN", "Done"),
+        NOT_STARTED = "NS", "Not started",
+        DRAWING1 = "D1", "Drawing 1",
+        DRAWING2 = "D2", "Drawing 2",
+        GUESS = "GS", "Guessing",
+        VOTE = "VT", "Voting",
+        DONE = "DN", "Done",
 
 
     def is_lobby_full(self):
@@ -51,7 +51,7 @@ class Game(django.db.models.Model):
         verbose_name="game status",
         max_length=25,
         choices=GameStatus.choices,
-        default="not_started",
+        default=GameStatus.NOT_STARTED,
     )
     player_count = django.db.models.PositiveIntegerField(
         verbose_name="player count",

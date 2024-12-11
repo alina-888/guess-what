@@ -1,5 +1,6 @@
 import json
 
+import django.contrib.auth
 import django.http
 import django.shortcuts
 import django.utils.decorators
@@ -8,6 +9,7 @@ import django.views.decorators.csrf
 
 import game.forms as game_forms
 import game.models as game_models
+
 
 
 __all__ = []
@@ -27,7 +29,7 @@ class GameSettingsView(django.views.View):
         form = game_forms.CreateLobbyForm(request.POST)
         if form.is_valid():
             game = game_models.Game.objects.create(
-                host=request.user.id,
+                host=django.contrib.auth.get_user(request),
                 round_time=form.cleaned_data["round_time"],
                 player_count=form.cleaned_data["player_count"],
             )
@@ -47,7 +49,7 @@ class GameLobbyView(django.views.View):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if (
-            game.status == game_models.STATUS_CHOICES.drawing1
+            game.status == game_models.Game.GameStatus.DRAWING1
             # and game.players.count() == game.player_count
         ):
             return django.shortcuts.render(
@@ -66,7 +68,7 @@ class GameLobbyView(django.views.View):
                 "Only the host can start the game.",
             )
 
-        game.status = game_models.STATUS_CHOICES.drawing1
+        game.status = game_models.Game.GameStatus.DRAWING1
 
         game.save()
 

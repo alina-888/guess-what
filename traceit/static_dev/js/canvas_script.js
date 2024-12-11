@@ -6,6 +6,7 @@ const sizeInput = document.getElementById('size');
 const eraserButton = document.getElementById('eraser');
 const saveButton = document.getElementById('save');
 const loadInput = document.getElementById('load');
+const gameCode = window.location.href.split("/drawing/")[1];
 
 let drawing = false;
 let currentColor = colorPicker.value;
@@ -96,7 +97,7 @@ canvas.toBlob(function(blob) {
         .then(response => {
             if (response.ok) {
                 // Redirect or handle successful save
-                window.location.href = `/game/lobby/${gameCode}/`;
+                window.location.href = '/game/lobby/' + gameCode;
             } else {
                 // Handle errors
                 console.error('Save failed');
