@@ -1,12 +1,18 @@
 import json
-from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponseForbidden, HttpResponseRedirect
+
+from django.http import (
+    JsonResponse,
+    HttpResponseForbidden,
+    HttpResponseRedirect,
+)
 from django.shortcuts import render, get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+
 from game.forms import CreateLobbyForm
 from game.models import Game
+
 import django
 
 
@@ -24,6 +30,7 @@ class GameSettingsView(View):
                 player_count=form.cleaned_data["player_count"],
             )
             return HttpResponseRedirect(f"/game/lobby/{game.code}/")
+
         return render(request, "game/create_lobby.html", {"form": form})
 
 
@@ -76,7 +83,6 @@ class LobbyView(django.views.View):
         return django.http.HttpResponseForbidden("The lobby is full.")
 
 
-
 @method_decorator(csrf_exempt, name="dispatch")
 class KickPlayerView(View):
     def post(self, request, code):
@@ -106,5 +112,5 @@ def get_lobby_data(request, code):
             "players": players_data,
             "status": game.status,
             "is_full": game.is_lobby_full(),
-        }
+        },
     )

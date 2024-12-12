@@ -1,4 +1,5 @@
 import uuid
+
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -14,7 +15,6 @@ class Game(models.Model):
 
     def is_lobby_full(self):
         return self.players.count() == self.player_count
-
 
     code = models.UUIDField(
         verbose_name="UUID",
@@ -51,9 +51,6 @@ class Game(models.Model):
         verbose_name="Player count",
         default=2,
     )
-
-    def is_lobby_full(self):
-        return self.players.count() >= self.player_count
 
     class Meta:
         verbose_name = "Game"
@@ -100,6 +97,8 @@ class Task(models.Model):
         related_name="task2",
         verbose_name="Artist 2",
     )
+    artist1_finished = models.BooleanField(default=False)
+    artist2_finished = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Task"

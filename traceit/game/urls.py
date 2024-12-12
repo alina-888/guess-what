@@ -1,4 +1,5 @@
 from django.urls import path
+
 from game import views
 
 app_name = "game"
@@ -8,7 +9,11 @@ urlpatterns = [
     path("lobby/<uuid:code>/", views.LobbyView.as_view(), name="game-lobby"),
     path("<uuid:code>/", views.GameLobbyView.as_view(), name="game-play"),
     path(
-        "get_lobby_data/<uuid:code>/", views.get_lobby_data, name="get-lobby-data"
+        "get_lobby_data/<uuid:code>/",
+        views.get_lobby_data,
+        name="get-lobby-data",
     ),
-    path("kick/<uuid:code>/", views.KickPlayerView.as_view(), name="kick-player"),
+    path(
+        "kick/<uuid:code>/", views.KickPlayerView.as_view(), name="kick-player",
+    ),
 ]

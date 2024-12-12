@@ -10,6 +10,7 @@ artist1: {{ task.artist1.username }}
 artist2: {{ task.artist2.username }}
 noun: {{ task.noun }}
 adjective: {{ task.adjective }}
+STATUS {{ game.status }}
 
 
 <div class="controls">
@@ -23,4 +24,40 @@ adjective: {{ task.adjective }}
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
 <script src="{% static 'js/canvas_script.js' %}"></script>
+<script>
+  window.onload = function () {
+      const get_data_url = "{% url 'drawing:get-task-data' game.code %}";
+      const playerList = document.getElementById('player-list');
+      const gameCode = "{{ game.code }}";
+      let intervalId = null;
+      const abortController = new AbortController();
+
+      function checkTask(data) {
+          if (data.is_artists_ready === true) {
+              window.location.href = `/drawing/${gameCode}/`;
+          }
+          console.log(data);
+      }
+      
+
+      function fetchLobbyData() {
+          fetch(get_data_url, {
+              method: 'GET',
+              signal: abortController.signal,
+          })
+              .then(response => response.json())
+              .then(data => checkTask(data))
+              .catch(error => {
+                  if (error.name === 'AbortError') {
+                      console.log('Request aborted.');
+                  } else {
+                      console.error('Error:', error);
+                  }
+              });
+      }
+
+      intervalId = setInterval(fetchLobbyData, 1000);
+      fetchLobbyData();
+  };
+</script>
 {% endblock %}
