@@ -5,6 +5,13 @@
 {% csrf_token %}
 <link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
 
+task debug
+artist1: {{ task.artist1.username }}
+artist2: {{ task.artist2.username }}
+noun: {{ task.noun }}
+adjective: {{ task.adjective }}
+
+
 <div class="controls">
   <label for="color">Цвет:</label>
   <input type="color" id="color" value="#000000">

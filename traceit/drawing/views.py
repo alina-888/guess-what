@@ -1,7 +1,9 @@
 import django.shortcuts
 import django.views
 
-import game.models
+import game.models as game_models
+
+import game.words as words
 
 
 __all__ = []
@@ -17,33 +19,59 @@ class DrawView(django.views.generic.TemplateView):
     # else
     # task2 + drawing I
 
-    def get(self, request, *args, **kwargs):
-        # game = django.shortcuts.get_object_or_404(game.models.Game, code=kwargs["code"])
-        # TODO remove me - that;s for testing
-        game1 = game.models.Game(
-            id=123,
-            host=request.user,
-            round_time=10,
-            player_count=2,
-        )
+    def get(self, request, code):
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
-        game1.status = game.models.Game.GameStatus.DRAWING1
+        game.status = game_models.Game.GameStatus.DRAWING1
 
-        task = game.models.Task(
-            game=game1,
-            artist1=request.user,
-            artist2=request.user,)
-        task.save()
+        # Получаем всех игроков игры
+        players = list(game.players.all())  # Предположим, у вас есть связанная модель игроков
 
-        if game1.status == game.models.Game.GameStatus.DRAWING1:
-            task = game1.tasks.get(artist1=request.user)
-        elif game1.status == game.models.Game.GameStatus.DRAWING2:
-            task = game1.tasks.get(artist2=request.user)
+        # Проверка, достаточно ли игроков для создания задач
+
+        if not game.tasks.exists():
+            # Получаем список всех игроков
+            players = list(game.players.all())
+
+            # Проверяем, достаточно ли игроков для создания задач
+            if len(players) < 2:
+                raise ValueError("Недостаточно игроков для создания задач")
+
+            # Создаем задачи для пар игроков
+            tasks = []
+            for i in range(len(players)):
+                artist1 = players[i]
+                artist2 = players[(i + 1) % len(players)]  # Цикличный выбор следующего игрока
+
+                phrase = words.generate_phrase()
+
+                task = game_models.Task(
+                    game=game,
+                    adjective=phrase["adjective"],
+                    noun=phrase["noun"],
+                    artist1=artist1,
+                    artist2=artist2,
+                )
+                tasks.append(task)
+
+            # Сохраняем задачи в базе данных
+            game_models.Task.objects.bulk_create(tasks)
+
+        if game.status == game_models.Game.GameStatus.DRAWING1:
+            task = game.tasks.get(artist1=request.user)
+            return django.shortcuts.render(
+                request,
+                self.template_name,
+                {"game": game, "task": task},
+            )
+
+        elif game.status == game_models.Game.GameStatus.DRAWING2:
+            task = game.tasks.get(artist2=request.user)
         else:
             return django.shortcuts.HttpResponseRedirect(f"/game/lobby/{game.code}/")
 
         context = {
-            "game": game1,
+            "game": game,
             "task": task,
         }
 

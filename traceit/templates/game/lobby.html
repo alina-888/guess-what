@@ -4,9 +4,11 @@
 
 {% block title %}Lobby{% endblock %}
 {% block content %}
-<h1 class="text-center" style="color: #495057;"> {{ game.host_name }}'s lobby</h1>
+{% if game.status == 'NS' %}
 
-{% if user.username == game.host_name.username %}
+<h1 class="text-center" style="color: #495057;"> {{ game.host }}'s lobby</h1>
+
+{% if user.username == game.host.username %}
 <div class="text-center">
     <button class="btn btn-primary text" id="copy">Copy link and share with friends!</button>
     <form method="POST" action="{% url 'game:game-play' game.code %}">
@@ -64,6 +66,7 @@
 
         function drawMessages(data) {
             const playerTable = document.getElementById("player-table").getElementsByTagName("tbody")[0];
+            console.log(data);
 
             if (!playerTable) {
                 console.error("Table of players not found!");
@@ -81,7 +84,7 @@
                 const cellUsername = row.insertCell(1);
                 cellUsername.textContent = player.username;
 
-                {% if user.username == game.host_name.username %}
+                {% if user.username == game.host.username %}
                 const cellAction = row.insertCell(2);
                 const kickButton = document.createElement("button");
                 kickButton.textContent = "Kick";
@@ -117,12 +120,21 @@
         }
 
         function checkGameStatus(data) {
-            if (data.status === "in_progress") {
-                clearInterval(intervalId);
-                abortController.abort();
-                window.location.href = `/game/${gameCode}/`;
+            if (data.status === "D1") {
+                window.location.href = `/drawing/${gameCode}/`;
+            }
+            return data
+        }
+    
+        function checkIsFull(data) {
+            const startBtn = document.getElementById("startbtn");
+            if (data.is_full) {
+                startBtn.removeAttribute("disabled");
+            } else {
+                startBtn.setAttribute("disabled", "");
             }
         }
+        
 
         function fetchLobbyData() {
             fetch(get_data_url, {
@@ -132,6 +144,7 @@
                 .then(response => response.json())
                 .then(data => drawMessages(data))
                 .then(data => checkGameStatus(data))
+                .then(data => checkIsFull(data))
                 .catch(error => {
                     if (error.name === 'AbortError') {
                         console.log('Request aborted.');
@@ -145,5 +158,9 @@
         fetchLobbyData();
     };
 </script>
+
+{% else %}
+<h1 class="text-center"> The game has already started! </h1>
+{% endif %}
 
 {% endblock %}
