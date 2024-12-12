@@ -9,6 +9,7 @@
 <h1 class="text-center" style="color: #495057;"> {{ game.host }}'s lobby</h1>
 
 {% if user.username == game.host.username %}
+{% if user.username == game.host.username %}
 <div class="text-center">
     <button class="btn btn-primary text" id="copy">Copy link and share with friends!</button>
     <form method="POST" action="{% url 'game:game-play' game.code %}">

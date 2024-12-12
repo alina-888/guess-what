@@ -2,6 +2,6 @@
 inline-quotes = double
 import-order-style = google
 max-line-length = 79
-application-import-names = about, game, homepage, users
-exclude = */migrations/ manage.py
+application-import-names = about, drawing, game, homepage, users
+exclude = venv */migrations/ manage.py
 max-expression-complexity=10

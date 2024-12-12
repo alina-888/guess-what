@@ -1,9 +1,9 @@
-from django.apps import AppConfig
+import django.apps
 
 __all__ = []
 
 
-class DrawingConfig(AppConfig):
+class DrawingConfig(django.apps.AppConfig):
 
     verbose_name = "Drawing"
     default_auto_field = "django.db.models.BigAutoField"

@@ -46,6 +46,7 @@ class Game(models.Model):
         max_length=2,
         choices=GameStatus.choices,
         default=GameStatus.NOT_STARTED,
+        default=GameStatus.NOT_STARTED,
     )
     player_count = models.PositiveIntegerField(
         verbose_name="Player count",
