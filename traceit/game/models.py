@@ -34,8 +34,6 @@ class Game(django.db.models.Model):
             "Done",
         )
 
-    def is_lobby_full(self):
-        return self.players.count() >= self.player_count
 
     code = django.db.models.UUIDField(
         verbose_name="uuid",
@@ -81,6 +79,8 @@ class Game(django.db.models.Model):
     def __str__(self):
         return str(self.code)
 
+    def is_lobby_full(self):
+        return self.players.count() >= self.player_count
 
 class Task(django.db.models.Model):
     game = django.db.models.ForeignKey(
@@ -125,5 +125,6 @@ class Task(django.db.models.Model):
         verbose_name = "task"
         verbose_name_plural = "tasks"
 
-    def __str__(self):
-        return self.task_text[:25]
+
+    def generate_task(self):
+        pass

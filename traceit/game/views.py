@@ -67,11 +67,12 @@ class GameLobbyView(django.views.View):
                 "Only the host can start the game.",
             )
 
+        #TODO generate tasks
         game.status = game_models.Game.GameStatus.DRAWING1
 
         game.save()
 
-        return django.shortcuts.HttpResponseRedirect(f"/game/{code}/")
+        return django.shortcuts.HttpResponseRedirect(f"/drawing/{code}")
 
 
 class LobbyView(django.views.View):
