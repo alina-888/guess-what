@@ -1,11 +1,9 @@
-// Настройки
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const colorPicker = document.getElementById('color');
-const sizeInput = document.getElementById('size');
-const eraserButton = document.getElementById('eraser');
-const saveButton = document.getElementById('save');
-const loadInput = document.getElementById('load');
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const colorPicker = document.getElementById("color");
+const sizeInput = document.getElementById("size");
+const eraserButton = document.getElementById("eraser");
+const saveButton = document.getElementById("save");
 const gameCode = window.location.href.split("/drawing/")[1];
 
 let drawing = false;
@@ -15,131 +13,117 @@ let erasing = false;
 let lastX = 0;
 let lastY = 0;
 
-// Функция начала рисования
-canvas.addEventListener('mousedown', (e) => {
-    drawing = true;
-    lastX = e.offsetX;
-    lastY = e.offsetY;
-    ctx.beginPath();
-    ctx.moveTo(lastX, lastY);
+// Начало рисования
+canvas.addEventListener("mousedown", (e) => {
+  drawing = true;
+  lastX = e.offsetX;
+  lastY = e.offsetY;
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
 });
 
-// Функция рисования
-canvas.addEventListener('mousemove', (e) => {
-    if (!drawing) return;
+// Рисование
+canvas.addEventListener("mousemove", (e) => {
+  if (!drawing) return;
 
-    const x = e.offsetX;
-    const y = e.offsetY;
+  const x = e.offsetX;
+  const y = e.offsetY;
 
-    ctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
-    ctx.lineWidth = brushSize;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = currentColor;
+  ctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+  ctx.lineWidth = brushSize;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = currentColor;
+  // Сглаживание линий
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
 
-    // Сглаживание линий
-    ctx.beginPath();
-    ctx.moveTo(lastX, lastY);
-    ctx.lineTo(x, y);
-    ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+  ctx.fillStyle = currentColor;
+  ctx.fill();
 
-    ctx.beginPath();
-    ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
-    ctx.fillStyle = currentColor;
-    ctx.fill();
-
-    lastX = x;
-    lastY = y;
+  lastX = x;
+  lastY = y;
 });
 
 // Остановка рисования
-canvas.addEventListener('mouseup', () => {
-    drawing = false;
-    ctx.closePath();
+canvas.addEventListener("mouseup", () => {
+  drawing = false;
 });
 
-// Остановка рисования при выходе мыши
-canvas.addEventListener('mouseout', () => {
-    drawing = false;
-    ctx.closePath();
-});
-
-// Обновление цвета
-colorPicker.addEventListener('input', () => {
-    currentColor = colorPicker.value;
-    erasing = false;
+// Обновление цвета кисти
+colorPicker.addEventListener("input", () => {
+  currentColor = colorPicker.value;
+  erasing = false;
 });
 
 // Обновление размера кисти
-sizeInput.addEventListener('input', () => {
-    brushSize = parseInt(sizeInput.value, 10);
+sizeInput.addEventListener("input", () => {
+  brushSize = parseInt(sizeInput.value, 10);
 });
 
 // Ластик
-eraserButton.addEventListener('click', () => {
-    erasing = true;
+eraserButton.addEventListener("click", () => {
+  erasing = true;
 });
 
-// Сохранение изображения
-saveButton.addEventListener('click', () => {
-canvas.toBlob(function(blob) {
-        // Create a FormData object
-        const formData = new FormData();
-        formData.append('drawing', blob, 'drawing.png');
+// Загрузка изображения первого пользователя в режиме D2
+const gameStatus = "{{ game.status }}"; // Передаётся из шаблона
+if (gameStatus === "D2") {
+    const drawing1Url = "{{ game.drawing1 }}"; // Передаётся из шаблона
+    const backgroundImage = new Image();
+    backgroundImage.src = drawing1Url;
 
-        // Send the request to the server
-        fetch(window.location.href, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRFToken': getCookie('csrftoken')  // Important for Django CSRF protection
-            }
-        })
-        .then(response => {
-            if (response.ok) {
-                // Redirect or handle successful save
-                window.location.href = '/game/lobby/' + gameCode;
-            } else {
-                // Handle errors
-                console.error('Save failed');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
-    }, 'image/png');
-});
-
-
-// Загрузка изображения
-loadInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const img = new Image();
-    const reader = new FileReader();
-    reader.onload = (event) => {
-        img.onload = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        };
-        img.src = event.target.result;
+    backgroundImage.onload = () => {
+        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
     };
-    reader.readAsDataURL(file);
+
+    backgroundImage.onerror = () => {
+        console.error("Failed to load drawing1 from the database.");
+    };
+}
+
+
+// Отправка изображения на сервер
+saveButton.addEventListener("click", () => {
+  canvas.toBlob(function (blob) {
+    const formData = new FormData();
+    formData.append("drawing", blob, "drawing.png");
+
+    fetch(window.location.href, {
+      method: "POST",
+      body: formData,
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.data === "ok") {
+          window.location.href = '/game/lobby/' + gameCode;
+        }
+      })
+      .catch((error) => {
+        console.error("Ошибка при сохранении:", error);
+      });
+  }, "image/png");
 });
 
+// Получение CSRF-токена для защиты
 function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            // Does this cookie string begin with the name we want?
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === name + "=") {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
     }
-    return cookieValue;
+  }
+  return cookieValue;
 }
 const csrftoken = getCookie('csrftoken');

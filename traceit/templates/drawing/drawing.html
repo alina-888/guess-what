@@ -5,6 +5,14 @@
 {% csrf_token %}
 <link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
 
+task debug
+artist1: {{ task.artist1.username }}
+artist2: {{ task.artist2.username }}
+noun: {{ task.noun }}
+adjective: {{ task.adjective }}
+STATUS {{ game.status }}
+
+
 <div class="controls">
   <label for="color">Цвет:</label>
   <input type="color" id="color" value="#000000">
@@ -15,5 +23,5 @@
   <input type="file" id="load" accept="image/*">
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
-<script src="{% static 'js/canvas_script.js' %}"></script>
+<script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>
 {% endblock %}
