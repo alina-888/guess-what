@@ -51,12 +51,29 @@ class GameLobbyView(View):
     def get(self, request, code):
         game = get_object_or_404(Game, code=code)
 
-        if game.status == Game.GameStatus.DRAWING1 or game.status == Game.GameStatus.DRAWING2 :
-            return HttpResponseRedirect(f"/drawing/{code}/")
+        user = request.user
 
-        if game.status == Game.GameStatus.GUESSING:
-            return HttpResponseRedirect(f"/guessing/{code}/")
+        if game.status == Game.GameStatus.DRAWING1:
+            task = Task.objects.filter(game=game, artist1=user).first()
 
+            if not task.artist1_finished:
+                return HttpResponseRedirect(f"/drawing/{code}/")
+
+        if game.status == Game.GameStatus.DRAWING2:
+            task = Task.objects.filter(game=game, artist2=user).first()
+
+            if not task.artist2_finished:
+                return HttpResponseRedirect(f"/drawing/{code}/")
+
+        if game.status == Game.GameStatus.GUESS:
+            return HttpResponseRedirect(f"/guess/{code}/")
+
+        if game.status == Game.GameStatus.VOTE:
+            return HttpResponseRedirect(f"/vote/{code}/")
+
+        return render(request, "game/await.html", {"game": game})
+
+        # TODO waiting page
 
         return render(f"/game/lobby/{code}/")
 

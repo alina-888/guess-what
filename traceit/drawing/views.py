@@ -71,7 +71,7 @@ def get_task_data(request, code):
         game.status == game_models.Game.GameStatus.DRAWING2
         and not game.tasks.filter(artist2_finished=False).exists()
     ):
-        game.status = game_models.Game.GameStatus.GUESSING
+        game.status = game_models.Game.GameStatus.GUESS
         game.save()
         is_artists_ready = True
 
@@ -79,5 +79,6 @@ def get_task_data(request, code):
     return django.http.JsonResponse(
         {
             "is_artists_ready": is_artists_ready,
+            "game_status": game.status,
         },
     )

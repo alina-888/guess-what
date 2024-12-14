@@ -70,19 +70,13 @@ eraserButton.addEventListener("click", () => {
 });
 
 // Загрузка изображения первого пользователя в режиме D2
-const gameStatus = "{{ game.status }}"; // Передаётся из шаблона
 if (gameStatus === "D2") {
-    const drawing1Url = "{{ game.drawing1 }}"; // Передаётся из шаблона
-    const backgroundImage = new Image();
-    backgroundImage.src = drawing1Url;
-
-    backgroundImage.onload = () => {
-        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+  var img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     };
-
-    backgroundImage.onerror = () => {
-        console.error("Failed to load drawing1 from the database.");
-    };
+    img.src = drawing1_url;
 }
 
 
@@ -102,7 +96,7 @@ saveButton.addEventListener("click", () => {
       .then((response) => response.json())
       .then((data) => {
         if (data.data === "ok") {
-          window.location.href = '/game/lobby/' + gameCode;
+          window.location.href = '/game/' + gameCode;
         }
       })
       .catch((error) => {

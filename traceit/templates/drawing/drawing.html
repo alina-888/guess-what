@@ -23,5 +23,11 @@ STATUS {{ game.status }}
   <input type="file" id="load" accept="image/*">
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
+<script>
+    const gameStatus = "{{ game.status }}";
+    {% if game.status == 'D2' %}
+      const drawing1_url = "{{ task.drawing1.url }}";
+    {% endif %}
+</script>
 <script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>
 {% endblock %}
