@@ -1,4 +1,5 @@
 from django.test import TestCase
+
 from game.forms import CreateLobbyForm
 
 
@@ -13,7 +14,7 @@ class CreateLobbyFormTestCase(TestCase):
 
     def test_invalid_player_count(self):
         form_data = {
-            "player_count": 1,  # Less than minimum allowed value
+            "player_count": 1,
             "round_time": 120,
         }
         form = CreateLobbyForm(data=form_data)
@@ -23,7 +24,7 @@ class CreateLobbyFormTestCase(TestCase):
     def test_invalid_round_time(self):
         form_data = {
             "player_count": 4,
-            "round_time": 30,  # Less than minimum allowed value
+            "round_time": 30,
         }
         form = CreateLobbyForm(data=form_data)
         self.assertFalse(form.is_valid())

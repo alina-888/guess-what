@@ -119,9 +119,9 @@
           })
               .then((response) => {
                   if (response.ok) {
-                      alert(`${username} was kicked.`);
+                      alert(username + ' was kicked');
                   } else {
-                      alert(`Cannot kick ${username}.`);
+                      alert('Cannot kick ' + username);
                   }
               })
               .catch((error) => console.error("Error:", error));
