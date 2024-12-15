@@ -8,12 +8,13 @@
       const get_data_url = "{% url 'drawing:get-task-data' game.code %}";
       const playerList = document.getElementById('player-list');
       const gameCode = "{{ game.code }}";
+      const initGameStatus = "{{ game.status }}";
       let intervalId = null;
       const abortController = new AbortController();
 
       function checkTask(data) {
           if (data.is_artists_ready === true) {
-              window.location.href = `/drawing/${gameCode}/`;
+              window.location.href = '/drawing/${gameCode}/';
           }
           console.log(data);
       }
