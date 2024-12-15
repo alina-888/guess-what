@@ -7,7 +7,9 @@ app_name = "game"
 urlpatterns = [
     path("create/", views.GameSettingsView.as_view(), name="create-lobby"),
     path(
-        "lobby/<uuid:code>/", views.JoinGameView.as_view(), name="game-lobby",
+        "lobby/<uuid:code>/",
+        views.JoinGameView.as_view(),
+        name="game-lobby",
     ),
     path("<uuid:code>/", views.GameLobbyView.as_view(), name="game-play"),
     path(
