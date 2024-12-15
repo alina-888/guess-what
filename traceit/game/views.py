@@ -51,8 +51,6 @@ def is_duplicate_phrase(phrase, phrases):
     return True
 
 
-
-
 class GameLobbyView(View):
     def get(self, request, code):
         game = get_object_or_404(Game, code=code)
