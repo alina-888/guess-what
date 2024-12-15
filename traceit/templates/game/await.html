@@ -5,39 +5,48 @@
 <h1 class="text-center" style="color: #495057;">Waiting for other players to finish...</h1>
 <script>
   window.onload = function () {
-      const get_data_url = "{% url 'drawing:get-task-data' game.code %}";
-      const playerList = document.getElementById('player-list');
-      const gameCode = "{{ game.code }}";
-      const initGameStatus = "{{ game.status }}";
-      let intervalId = null;
-      const abortController = new AbortController();
+    const get_data_url = "{% url 'drawing:get-task-data' game.code %}";
+    const playerList = document.getElementById('player-list');
+    const gameCode = "{{ game.code }}";
+    const initGameStatus = "{{ game.status }}";
+    let intervalId = null;
+    const abortController = new AbortController();
 
-      function checkTask(data) {
-          if (data.is_artists_ready === true) {
-              window.location.href = '/drawing/${gameCode}/';
-          }
-          console.log(data);
-      }
+    function checkStatus(data) {
+        if (data.game_status !== initGameStatus) {
+            clearInterval(intervalId);
+            //Redirect to the game page
+            stopFetching();
+            window.location.href = '/game/' + gameCode + '/';
+        }
+    }
 
+    function fetchLobbyData() {
+        fetch(get_data_url, {
+            method: 'GET',
+            signal: abortController.signal,
+        })
+            .then(response => response.json())
+            .then(data => checkStatus(data))
+            .catch(error => {
+                if (error.name === 'AbortError') {
+                    console.log('Request aborted.');
+                } else {
+                    console.error('Error:', error);
+                }
+            })
+            .finally(() => {
+                setTimeout(fetchLobbyData, 1000); // Schedule the next fetch
+            });
+    }
 
-      function fetchLobbyData() {
-          fetch(get_data_url, {
-              method: 'GET',
-              signal: abortController.signal,
-          })
-              .then(response => response.json())
-              .then(data => checkTask(data))
-              .catch(error => {
-                  if (error.name === 'AbortError') {
-                      console.log('Request aborted.');
-                  } else {
-                      console.error('Error:', error);
-                  }
-              });
-      }
+    // Start fetching
+    fetchLobbyData();
 
-      intervalId = setInterval(fetchLobbyData, 1000);
-      fetchLobbyData();
+    // Abort fetches when needed
+    function stopFetching() {
+        abortController.abort();
+    }
   };
 </script>
 {% endblock %}
