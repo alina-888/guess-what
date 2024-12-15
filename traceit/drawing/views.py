@@ -55,7 +55,6 @@ class DrawView(django.views.generic.TemplateView):
 
 def get_task_data(request, code):
     game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
-    is_artists_ready = False
 
     if (
         game.status == game_models.Game.GameStatus.DRAWING1
@@ -63,7 +62,6 @@ def get_task_data(request, code):
     ):
         game.status = game_models.Game.GameStatus.DRAWING2
         game.save()
-        is_artists_ready = True
 
     if (
         game.status == game_models.Game.GameStatus.DRAWING2
@@ -71,11 +69,9 @@ def get_task_data(request, code):
     ):
         game.status = game_models.Game.GameStatus.GUESS
         game.save()
-        is_artists_ready = True
 
     return django.http.JsonResponse(
         {
-            "is_artists_ready": is_artists_ready,
             "game_status": game.status,
         },
     )

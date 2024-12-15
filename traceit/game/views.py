@@ -77,8 +77,6 @@ class GameLobbyView(View):
 
         return render(request, "game/await.html", {"game": game})
 
-        return render(f"/game/lobby/{code}/")
-
     def post(self, request, code):
         game = get_object_or_404(Game, code=code)
 
