@@ -4,11 +4,11 @@
 
 {% block title %}Lobby{% endblock %}
 {% block content %}
-{% if game.status == 'not_started' %}
+{% if game.status == 'NS' %}
 
-<h1 class="text-center" style="color: #495057;"> {{ game.host_name }}'s lobby</h1>
+<h1 class="text-center" style="color: #495057;"> {{ game.host }}'s lobby</h1>
 
-{% if user.username == game.host_name.username %}
+{% if user.username == game.host.username %}
 <div class="text-center">
     <button class="btn btn-primary text" id="copy">Copy link and share with friends!</button>
     <form method="POST" action="{% url 'game:game-play' game.code %}">
@@ -22,7 +22,7 @@
       <span class="visually-hidden">...</span>
     </div>
 </div>
-<h5 class="text-center" style="color: #495057;">Waiting for the host to start the game...</h1>
+<h1 class="text-center" style="color: #495057;">Waiting for the host to start the game...</h1>
 {% endif %}
 <div class="table-responsive">
     <table class="table table-sm" id="player-table" style="width: 150px;">
@@ -31,7 +31,7 @@
             <tr>
                 <th scope="col"></th>
                 <th scope="col"></th>
-                {% if user.username == game.host_name.username %}
+                {% if user.username == game.host.username %}
                 <th scope="col"></th>
                 {% endif %}
             </tr>
@@ -84,7 +84,8 @@
                 const cellUsername = row.insertCell(1);
                 cellUsername.textContent = player.username;
 
-                {% if user.username == game.host_name.username %}
+                //TODO: Do not show kick button for the host
+                {% if user.username == game.host.username %}
                 const cellAction = row.insertCell(2);
                 const kickButton = document.createElement("button");
                 kickButton.textContent = "Kick";
@@ -120,10 +121,8 @@
         }
 
         function checkGameStatus(data) {
-            if (data.status === "in_progress") {
-                clearInterval(intervalId);
-                abortController.abort();
-                window.location.href = `/game/${gameCode}/`;
+            if (data.status === "D1") {
+                window.location.href = `/drawing/${gameCode}/`;
             }
             return data
         }
@@ -137,7 +136,7 @@
             }
             return data;
         }
-        
+
 
         function fetchLobbyData() {
             fetch(get_data_url, {

@@ -68,7 +68,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    'host_name',
+                    'host',
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name='hosted_lobbie',
@@ -119,7 +119,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    'host_name',
+                    'host',
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
                         related_name='hosted_games',

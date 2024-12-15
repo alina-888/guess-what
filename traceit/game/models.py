@@ -1,61 +1,108 @@
 import uuid
 
-import django.contrib.auth.models
-import django.db
-
-__all__ = []
-
-STATUS_CHOICES = [
-    ("not_started", "Not started"),
-    ("in_progress", "In progress"),
-    ("done", "Done"),
-]
+from django.contrib.auth.models import User
+from django.db import models
 
 
-class Game(django.db.models.Model):
-    def is_lobby_full(self):
-        return self.players.count() >= self.player_count
+class Game(models.Model):
+    class GameStatus(models.TextChoices):
+        NOT_STARTED = "NS", "Not started"
+        DRAWING1 = "D1", "Drawing 1"
+        DRAWING2 = "D2", "Drawing 2"
+        GUESS = "GS", "Guessing"
+        VOTE = "VT", "Voting"
+        DONE = "DN", "Done"
 
-    code = django.db.models.UUIDField(
-        verbose_name="uuid",
+    code = models.UUIDField(
+        verbose_name="UUID",
         default=uuid.uuid4,
         editable=False,
         unique=True,
     )
-    created_on = django.db.models.DateTimeField(
-        verbose_name="creation date",
+    created_on = models.DateTimeField(
+        verbose_name="Creation date",
         auto_now_add=True,
-        null=True,
     )
-    host_name = django.db.models.ForeignKey(
-        django.contrib.auth.models.User,
-        on_delete=django.db.models.CASCADE,
+    host = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
         related_name="hosted_games",
-        verbose_name="host",
+        verbose_name="Host",
     )
-    players = django.db.models.ManyToManyField(
-        django.contrib.auth.models.User,
+    players = models.ManyToManyField(
+        User,
         related_name="joined_games",
-        verbose_name="players",
+        verbose_name="Players",
     )
-    round_time = django.db.models.IntegerField(
-        verbose_name="time of the game",
+    round_time = models.PositiveIntegerField(
+        verbose_name="Round time (seconds)",
         default=60,
     )
-    status = django.db.models.CharField(
-        verbose_name="game status",
-        max_length=15,
-        choices=STATUS_CHOICES,
-        default="not_started",
+    status = models.CharField(
+        verbose_name="Game status",
+        max_length=2,
+        choices=GameStatus.choices,
+        default=GameStatus.NOT_STARTED,
     )
-    player_count = django.db.models.PositiveIntegerField(
-        verbose_name="player count",
+    player_count = models.PositiveIntegerField(
+        verbose_name="Player count",
         default=2,
     )
 
     class Meta:
-        verbose_name = "game"
-        verbose_name_plural = "games"
+        verbose_name = "Game"
+        verbose_name_plural = "Games"
 
     def __str__(self):
-        return self.name[:25]
+        return str(self.code)
+
+    def is_lobby_full(self):
+        return self.players.count() >= self.player_count
+
+
+class Task(models.Model):
+    game = models.ForeignKey(
+        Game,
+        on_delete=models.CASCADE,
+        related_name="tasks",
+        verbose_name="Game",
+    )
+    noun = models.CharField(
+        verbose_name="Noun",
+        max_length=50,
+    )
+    adjective = models.CharField(
+        verbose_name="Adjective",
+        max_length=50,
+    )
+    drawing1 = models.ImageField(
+        verbose_name="Drawing 1",
+        null=True,
+        blank=True,
+    )
+    drawing2 = models.ImageField(
+        verbose_name="Drawing 2",
+        null=True,
+        blank=True,
+    )
+    artist1 = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="task1",
+        verbose_name="Artist 1",
+    )
+    artist2 = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="task2",
+        verbose_name="Artist 2",
+    )
+    artist1_finished = models.BooleanField(default=False)
+    artist2_finished = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Task"
+        verbose_name_plural = "Tasks"
+
+    def __str__(self):
+        return f"Task: {self.noun} - {self.adjective}"
