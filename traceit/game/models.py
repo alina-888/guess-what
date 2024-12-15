@@ -1,6 +1,7 @@
 import uuid
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -12,6 +13,20 @@ class Game(models.Model):
         GUESS = "GS", "Guessing"
         VOTE = "VT", "Voting"
         DONE = "DN", "Done"
+
+    def is_lobby_full(self):
+        return self.players.count() == self.player_count
+
+    def clean(self):
+        if not (2 <= self.player_count <= 10):
+            raise ValidationError(
+                {"player_count": "Player count must be between 2 and 10."},
+            )
+
+        if not (60 <= self.round_time <= 600):
+            raise ValidationError(
+                {"round_time": "Round time must be between 60 and 600."},
+            )
 
     code = models.UUIDField(
         verbose_name="UUID",
@@ -55,9 +70,6 @@ class Game(models.Model):
 
     def __str__(self):
         return str(self.code)
-
-    def is_lobby_full(self):
-        return self.players.count() >= self.player_count
 
 
 class Task(models.Model):
