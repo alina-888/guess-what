@@ -51,7 +51,6 @@ def is_duplicate_phrase(phrase, phrases):
     return True
 
 
-# TODO remove me
 
 
 class GameLobbyView(View):
@@ -79,8 +78,6 @@ class GameLobbyView(View):
             return HttpResponseRedirect(f"/vote/{code}/")
 
         return render(request, "game/await.html", {"game": game})
-
-        # TODO waiting page
 
         return render(f"/game/lobby/{code}/")
 

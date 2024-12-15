@@ -128,12 +128,13 @@
         }
 
         function checkIsFull(data) {
-            const startBtn = document.getElementById("startbtn");
-            if (data.is_full) {
-                startBtn.removeAttribute("disabled");
+            const start_btn = document.getElementById("startbtn");
+            if (data.is_full === true) {
+                start_btn.removeAttribute('disabled');
             } else {
-                startBtn.setAttribute("disabled", "");
+                start_btn.setAttribute('disabled', '');
             }
+            return data;
         }
 
 
