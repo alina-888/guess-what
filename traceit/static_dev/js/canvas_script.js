@@ -4,27 +4,48 @@ const colorPicker = document.getElementById("color");
 const sizeInput = document.getElementById("size");
 const eraserButton = document.getElementById("eraser");
 const saveButton = document.getElementById("save");
+const gameCode = window.location.href.split("/drawing/")[1];
+
 let drawing = false;
 let currentColor = colorPicker.value;
 let brushSize = parseInt(sizeInput.value, 10);
 let erasing = false;
+let lastX = 0;
+let lastY = 0;
 
 // Начало рисования
 canvas.addEventListener("mousedown", (e) => {
   drawing = true;
+  lastX = e.offsetX;
+  lastY = e.offsetY;
   ctx.beginPath();
-  ctx.moveTo(e.offsetX, e.offsetY);
+  ctx.moveTo(lastX, lastY);
 });
 
 // Рисование
 canvas.addEventListener("mousemove", (e) => {
   if (!drawing) return;
+
+  const x = e.offsetX;
+  const y = e.offsetY;
+
   ctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
-  ctx.strokeStyle = currentColor;
   ctx.lineWidth = brushSize;
   ctx.lineCap = "round";
-  ctx.lineTo(e.offsetX, e.offsetY);
+  ctx.strokeStyle = currentColor;
+  // Сглаживание линий
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
   ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+  ctx.fillStyle = currentColor;
+  ctx.fill();
+
+  lastX = x;
+  lastY = y;
 });
 
 // Остановка рисования
@@ -48,6 +69,17 @@ eraserButton.addEventListener("click", () => {
   erasing = true;
 });
 
+// Загрузка изображения первого пользователя в режиме D2
+if (gameStatus === "D2") {
+  var img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = drawing1_url;
+}
+
+
 // Отправка изображения на сервер
 saveButton.addEventListener("click", () => {
   canvas.toBlob(function (blob) {
@@ -63,10 +95,8 @@ saveButton.addEventListener("click", () => {
     })
       .then((response) => response.json())
       .then((data) => {
-        if (data.status === "waiting") {
-          alert("Ожидаем других игроков...");
-        } else if (data.status === "ready") {
-          window.location.href = `/game/lobby/${data.game_code}/`;
+        if (data.data === "ok") {
+          window.location.href = '/game/' + gameCode;
         }
       })
       .catch((error) => {
@@ -90,3 +120,4 @@ function getCookie(name) {
   }
   return cookieValue;
 }
+const csrftoken = getCookie('csrftoken');

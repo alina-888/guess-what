@@ -1,19 +1,25 @@
 import json
+import random
 
+import django
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import (
-    JsonResponse,
     HttpResponseForbidden,
     HttpResponseRedirect,
+    JsonResponse,
 )
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
-from game.forms import CreateLobbyForm
-from game.models import Game
 
-import django
+from game.forms import CreateLobbyForm
+from game.models import Game, Task
+import game.words as words
+
+
+__all__ = []
 
 
 class GameSettingsView(View):
@@ -34,14 +40,42 @@ class GameSettingsView(View):
         return render(request, "game/create_lobby.html", {"form": form})
 
 
+def is_duplicate_phrase(phrase, phrases):
+    for p in phrases:
+        if (
+            p["adjective"] == phrase["adjective"]
+            or p["noun"] == phrase["noun"]
+        ):
+            return False
+
+    return True
+
+
 class GameLobbyView(View):
     def get(self, request, code):
         game = get_object_or_404(Game, code=code)
 
-        if game.status == Game.GameStatus.DRAWING1:
-            return render(request, "game/play.html", {"game": game})
+        user = request.user
 
-        return HttpResponseRedirect(f"/game/lobby/{code}/")
+        if game.status == Game.GameStatus.DRAWING1:
+            task = Task.objects.filter(game=game, artist1=user).first()
+
+            if not task.artist1_finished:
+                return HttpResponseRedirect(f"/drawing/{code}/")
+
+        if game.status == Game.GameStatus.DRAWING2:
+            task = Task.objects.filter(game=game, artist2=user).first()
+
+            if not task.artist2_finished:
+                return HttpResponseRedirect(f"/drawing/{code}/")
+
+        if game.status == Game.GameStatus.GUESS:
+            return HttpResponseRedirect(f"/guess/{code}/")
+
+        if game.status == Game.GameStatus.VOTE:
+            return HttpResponseRedirect(f"/vote/{code}/")
+
+        return render(request, "game/await.html", {"game": game})
 
     def post(self, request, code):
         game = get_object_or_404(Game, code=code)
@@ -49,20 +83,44 @@ class GameLobbyView(View):
         if request.user != game.host:
             return HttpResponseForbidden("Only the host can start the game.")
 
+        self.assign_tasks(game)
         game.status = Game.GameStatus.DRAWING1
         game.save()
 
         return HttpResponseRedirect(f"/drawing/{code}/")
 
+    def assign_tasks(self, game):
+        if not game.tasks.exists():
+            players = list(game.players.all())
+            if len(players) < 2:
+                raise ValueError("Too few players")
 
-class LobbyView(django.views.View):
+            tasks = []
+            phrases = []
+            random.shuffle(players)
+            for i in range(len(players)):
+                artist1 = players[i]
+                artist2 = players[(i + 1) % len(players)]
+                phrase = words.generate_phrase()
+                while not is_duplicate_phrase(phrase, phrases):
+                    phrase = words.generate_phrase()
+
+                phrases.append(phrase)
+                task = Task(
+                    game=game,
+                    adjective=phrase["adjective"],
+                    noun=phrase["noun"],
+                    artist1=artist1,
+                    artist2=artist2,
+                )
+                tasks.append(task)
+
+            Task.objects.bulk_create(tasks)
+
+
+class JoinGameView(LoginRequiredMixin, View):
     def get(self, request, code):
         game = django.shortcuts.get_object_or_404(Game, code=code)
-
-        if not request.user.is_authenticated:
-            return django.http.HttpResponseForbidden(
-                "You need to log in to join the game",
-            )
 
         if (
             not game.players.filter(id=request.user.id).exists()
