@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "about.apps.AboutConfig",
     "drawing.apps.DrawingConfig",
     "game.apps.GameConfig",
+    "guess.apps.GuessConfig",
     "homepage.apps.HomepageConfig",
     "users.apps.UsersConfig",
     "django.contrib.admin",

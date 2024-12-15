@@ -15,6 +15,7 @@ urlpatterns = [
     django.urls.path("auth/", django.urls.include(django.contrib.auth.urls)),
     django.urls.path("drawing/", django.urls.include("drawing.urls")),
     django.urls.path("game/", django.urls.include("game.urls")),
+    django.urls.path("guess/", django.urls.include("guess.urls")),
 ]
 
 if django.conf.settings.DEBUG:
