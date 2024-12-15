@@ -13,7 +13,6 @@ class Game(models.Model):
         VOTE = "VT", "Voting"
         DONE = "DN", "Done"
 
-
     code = models.UUIDField(
         verbose_name="UUID",
         default=uuid.uuid4,
@@ -59,6 +58,7 @@ class Game(models.Model):
 
     def is_lobby_full(self):
         return self.players.count() >= self.player_count
+
 
 class Task(models.Model):
     game = models.ForeignKey(

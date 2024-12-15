@@ -1,25 +1,26 @@
 import json
 import random
 
-from django.contrib.auth.decorators import login_required
+import django
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import (
-    JsonResponse,
     HttpResponseForbidden,
     HttpResponseRedirect,
+    JsonResponse,
 )
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
+
 
 from game.forms import CreateLobbyForm
 from game.models import Game, Task
 import game.words as words
 
-import django
 
 __all__ = []
+
 
 class GameSettingsView(View):
     def get(self, request):
@@ -39,13 +40,19 @@ class GameSettingsView(View):
         return render(request, "game/create_lobby.html", {"form": form})
 
 
-def is_duplicate_phrase(phrase,phrases):
+def is_duplicate_phrase(phrase, phrases):
     for p in phrases:
-        if p["adjective"] == phrase["adjective"] or p["noun"] == phrase["noun"]:
+        if (
+            p["adjective"] == phrase["adjective"]
+            or p["noun"] == phrase["noun"]
+        ):
             return False
+
     return True
 
-#TODO remove me
+
+# TODO remove me
+
 
 class GameLobbyView(View):
     def get(self, request, code):
@@ -102,7 +109,7 @@ class GameLobbyView(View):
                 artist1 = players[i]
                 artist2 = players[(i + 1) % len(players)]
                 phrase = words.generate_phrase()
-                while not is_duplicate_phrase(phrase,phrases):
+                while not is_duplicate_phrase(phrase, phrases):
                     phrase = words.generate_phrase()
 
                 phrases.append(phrase)

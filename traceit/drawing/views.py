@@ -3,7 +3,6 @@ import django.shortcuts
 import django.views
 
 import game.models as game_models
-import game.words as words
 
 
 __all__ = []
@@ -11,6 +10,7 @@ __all__ = []
 
 class DrawView(django.views.generic.TemplateView):
     template_name = "drawing/drawing.html"
+
     def get(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
@@ -30,9 +30,7 @@ class DrawView(django.views.generic.TemplateView):
                 {"game": game, "task": task},
             )
 
-        return django.shortcuts.HttpResponseRedirect(
-            f"/game/{game.code}/"
-        )
+        return django.shortcuts.HttpResponseRedirect(f"/game/{game.code}/")
 
     def post(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
@@ -48,10 +46,11 @@ class DrawView(django.views.generic.TemplateView):
             task.artist2_finished = True
             task.save()
 
-        return  django.http.JsonResponse({
-            "data": "ok",
-        })
-
+        return django.http.JsonResponse(
+            {
+                "data": "ok",
+            },
+        )
 
 
 def get_task_data(request, code):
@@ -60,7 +59,7 @@ def get_task_data(request, code):
 
     if (
         game.status == game_models.Game.GameStatus.DRAWING1
-            and not game.tasks.filter(artist1_finished=False).exists()
+        and not game.tasks.filter(artist1_finished=False).exists()
     ):
         game.status = game_models.Game.GameStatus.DRAWING2
         game.save()
@@ -73,7 +72,6 @@ def get_task_data(request, code):
         game.status = game_models.Game.GameStatus.GUESS
         game.save()
         is_artists_ready = True
-
 
     return django.http.JsonResponse(
         {
