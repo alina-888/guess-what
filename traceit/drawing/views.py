@@ -18,7 +18,7 @@ class DrawView(django.views.generic.TemplateView):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if game.status == game_models.Game.GameStatus.DRAWING1:
-            self.start_timer(game)
+            #self.start_timer(game)
             task = game.tasks.get(artist1=request.user)
             return django.shortcuts.render(
                 request,
