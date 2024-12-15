@@ -121,8 +121,8 @@
         }
 
         function checkGameStatus(data) {
-            if (data.status === "D1") {
-                window.location.href = '/drawing/${gameCode}/';
+            if (data.status !== "NS") {
+                window.location.href = '/game/' + gameCode + '/';
             }
             return data
         }
