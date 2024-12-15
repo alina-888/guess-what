@@ -24,7 +24,6 @@ class DrawView(django.views.generic.TemplateView):
 
         if game.status == game_models.Game.GameStatus.DRAWING2:
             task = game.tasks.get(artist2=request.user)
-            #TODO: set image1 as background
             return django.shortcuts.render(
                 request,
                 self.template_name,
@@ -32,7 +31,7 @@ class DrawView(django.views.generic.TemplateView):
             )
 
         return django.shortcuts.HttpResponseRedirect(
-            f"/game/lobby/{game.code}/"
+            f"/game/{game.code}/"
         )
 
     def post(self, request, code):
