@@ -1,10 +1,80 @@
+import json
+
+from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
-
+from game.models import Task
+from guess.models import Guess
 
 class GuessView(View):
     def get(self, request, code):
-        return render(request, "guess/guess.html", {"code": code})
+        task = Task.get_current_guesses_task(code)
+        if task is None:
+            # TODO  this is not graceful:
+            #  several concurrent requests could lead to inconsitency
+            task = get_next_task(code)
+            task.status = Task.TaskStatus.NOW_GUESS
+            task.save()
+
+        context = {
+            "code": code,
+            "task": task,
+        }
+
+        return render(request, "guess/guess.html", context)
 
     def post(self, request, code):
+        task = Task.get_current_guesses_task(code)
+        if task is not None:
+            # TODO check if voting is over timer or number of votes
+            task.status = Task.TaskStatus.VOTING
+            task.save()
+
+        # assign next guessed task
+        task = get_next_task(code)
+        task.status = Task.TaskStatus.NOW_GUESS
+        task.save()
+
         return render(request, "guess/guess.html", {"code": code})
+
+def submit_new_guess(request, code):
+    # add new guess
+    if request.method == "POST":
+        try:
+            task = Task.get_current_guesses_task(code)
+            if not task:
+                return JsonResponse({"error": "Task not found"}, status=404)
+            data = json.loads(request.body)  # Parse JSON data
+            guess_text = data.get("guess", "").strip()
+            if not guess_text:
+                return JsonResponse({"error": "Guess text is required"}, status=400)
+
+            guess = Guess.objects.create(
+                game=task.game,
+                task=task,
+                author=request.user,
+                text=guess_text,
+
+            )
+            guess.save()
+            # return guesses
+            return get_guesses(request, code, task)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+    return JsonResponse({"error": "Invalid request method"}, status=405)
+
+def get_guesses( request, code,task=None):
+    if task is None:
+        task = Task.get_current_guesses_task(code)
+    guess_list = (
+        Guess.objects.filter(game__code=code)
+        .filter(task=task)
+        .annotate(number_votes=Count("votes"))
+        .values("text", "number_votes")
+    )
+    return JsonResponse(list(guess_list), safe=False)
+
+def get_next_task(code):
+    return Task.objects.filter(game__code= code, status=Task.TaskStatus.BEFORE_GUESS).first()

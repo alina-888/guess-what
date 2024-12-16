@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Guess{% endblock %}
+{% block content %}
+<h1>Guess</h1>
+<div class="container">
+  <img src="{{ task.drawing2.url }}" alt="task image" class="img-fluid">
+</div>
+
+<div id="guesses" class="container">
+  <p>What's on the picture?</p>
+
+  {% for guess in guesses %}
+        <p>{{ guess.text }}</p>
+        <p>{{ guess.votes }}</p>
+        <button>Vote</button>
+  {% endfor %}
+</div>
+
+<div id="new_guess" class="container">
+    <form method="POST">
+        <input type="text" name="guess" placeholder="Enter your guess">
+        <input type="submit" value="Guess" class="button">
+        {% csrf_token %}
+    </form>
+</div>
+<script>
+    const get_guesses_url = "{% url 'guess:get_guesses' code %}";
+    const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";
+
+    function redraw_votes(data) {
+      const container = document.querySelector('#guesses.container');
+      container.innerHTML = '';
+      data.forEach(guess => {
+        const row = document.createElement('div');
+        row.style.display = 'flex'; // Display elements in a row
+        row.style.alignItems = 'center'; // Align items vertically in the center
+        row.style.gap = '10px'; // Add spacing between elements
+        const p = document.createElement('p');
+        p.textContent = guess.text;
+        row.appendChild(p);
+
+        // Create and append the number of votes
+        const pNum = document.createElement('p');
+        pNum.textContent = guess.votes;
+        row.appendChild(pNum);
+
+        // Create and append the vote button
+        const button = document.createElement('button');
+        button.textContent = 'Vote';
+        row.appendChild(button);
+
+        // Append the row to the container
+        container.appendChild(row);
+      });
+    }
+
+    function refresh_votes() {
+        fetch(get_guesses_url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            })
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+            redraw_votes(data);
+        })
+        .catch(error => console.error('Error:', error))
+            .finally(() => {
+                setTimeout(refresh_votes, 2000); // Schedule the next fetch
+            });
+    };
+// Start fetching
+refresh_votes();
+
+
+
+  window.onload = function () {
+    const form = document.querySelector('form');
+    const button = document.querySelector('button');
+    const input = document.querySelector('#new_guess input');
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const guess = input.value;
+      console.log(guess);
+
+
+      fetch(sumbit_new_guess_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ guess: guess })
+      })
+        .then(response => response.json())
+        .then(data => {
+          console.log(data);
+          redraw_votes(data);
+          input.value = '';
+        })
+        .catch(error => console.error('Error:', error));
+    });
+  };
+</script>
+{% endblock %}
