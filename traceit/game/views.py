@@ -1,43 +1,49 @@
+import http
 import json
 import random
 
 import django
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import (
-    HttpResponseForbidden,
-    HttpResponseRedirect,
-    JsonResponse,
-)
-from django.shortcuts import get_object_or_404, render
-from django.utils.decorators import method_decorator
-from django.views import View
-from django.views.decorators.csrf import csrf_exempt
+import django.contrib.auth.mixins
+import django.http
+import django.shortcuts
+import django.utils.decorators
+import django.views
+import django.views.decorators.csrf
 
-
-from game.forms import CreateLobbyForm
-from game.models import Game, Task
+import game.forms as game_forms
+import game.models as game_models
 import game.words as words
 
 
 __all__ = []
 
 
-class GameSettingsView(View):
+class GameSettingsView(django.views.View):
     def get(self, request):
-        form = CreateLobbyForm()
-        return render(request, "game/create_lobby.html", {"form": form})
+        form = game_forms.CreateLobbyForm()
+        return django.shortcuts.render(
+            request,
+            "game/create_lobby.html",
+            {"form": form},
+        )
 
     def post(self, request):
-        form = CreateLobbyForm(request.POST)
+        form = game_forms.CreateLobbyForm(request.POST)
         if form.is_valid():
-            game = Game.objects.create(
+            game = game_models.Game.objects.create(
                 host=request.user,
                 round_time=form.cleaned_data["round_time"],
                 player_count=form.cleaned_data["player_count"],
             )
-            return HttpResponseRedirect(f"/game/lobby/{game.code}/")
+            return django.http.HttpResponseRedirect(
+                f"/game/lobby/{game.code}/",
+            )
 
-        return render(request, "game/create_lobby.html", {"form": form})
+        return django.shortcuts.render(
+            request,
+            "game/create_lobby.html",
+            {"form": form},
+        )
 
 
 def is_duplicate_phrase(phrase, phrases):
@@ -51,43 +57,55 @@ def is_duplicate_phrase(phrase, phrases):
     return True
 
 
-class GameLobbyView(View):
+class GameLobbyView(django.views.View):
     def get(self, request, code):
-        game = get_object_or_404(Game, code=code)
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         user = request.user
 
-        if game.status == Game.GameStatus.DRAWING1:
-            task = Task.objects.filter(game=game, artist1=user).first()
+        if game.status == game_models.Game.GameStatus.DRAWING1:
+            task = game_models.Task.objects.filter(
+                game=game,
+                artist1=user,
+            ).first()
 
             if not task.artist1_finished:
-                return HttpResponseRedirect(f"/drawing/{code}/")
+                return django.http.HttpResponseRedirect(f"/drawing/{code}/")
 
-        if game.status == Game.GameStatus.DRAWING2:
-            task = Task.objects.filter(game=game, artist2=user).first()
+        if game.status == game_models.Game.GameStatus.DRAWING2:
+            task = game_models.Task.objects.filter(
+                game=game,
+                artist2=user,
+            ).first()
 
             if not task.artist2_finished:
-                return HttpResponseRedirect(f"/drawing/{code}/")
+                return django.http.HttpResponseRedirect(f"/drawing/{code}/")
 
-        if game.status == Game.GameStatus.GUESS:
-            return HttpResponseRedirect(f"/guess/{code}/")
+        if game.status == game_models.Game.GameStatus.GUESS:
+            return django.http.HttpResponseRedirect(f"/guess/{code}/")
 
-        if game.status == Game.GameStatus.VOTE:
-            return HttpResponseRedirect(f"/vote/{code}/")
+        if game.status == game_models.Game.GameStatus.VOTE:
+            return django.http.HttpResponseRedirect(f"/vote/{code}/")
 
-        return render(request, "game/await.html", {"game": game})
+        return django.shortcuts.render(
+            request,
+            "game/await.html",
+            {"game": game},
+        )
 
     def post(self, request, code):
-        game = get_object_or_404(Game, code=code)
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if request.user != game.host:
-            return HttpResponseForbidden("Only the host can start the game.")
+            return django.http.HttpResponseForbidden(
+                "Only the host can start the game.",
+            )
 
         self.assign_tasks(game)
-        game.status = Game.GameStatus.DRAWING1
+        game.status = game_models.Game.GameStatus.DRAWING1
         game.save()
 
-        return HttpResponseRedirect(f"/drawing/{code}/")
+        return django.http.HttpResponseRedirect(f"/drawing/{code}/")
 
     def assign_tasks(self, game):
         if not game.tasks.exists():
@@ -106,7 +124,7 @@ class GameLobbyView(View):
                     phrase = words.generate_phrase()
 
                 phrases.append(phrase)
-                task = Task(
+                task = game_models.Task(
                     game=game,
                     adjective=phrase["adjective"],
                     noun=phrase["noun"],
@@ -115,12 +133,15 @@ class GameLobbyView(View):
                 )
                 tasks.append(task)
 
-            Task.objects.bulk_create(tasks)
+            game_models.Task.objects.bulk_create(tasks)
 
 
-class JoinGameView(LoginRequiredMixin, View):
+class JoinGameView(
+    django.contrib.auth.mixins.LoginRequiredMixin,
+    django.views.View,
+):
     def get(self, request, code):
-        game = django.shortcuts.get_object_or_404(Game, code=code)
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if (
             not game.players.filter(id=request.user.id).exists()
@@ -141,13 +162,19 @@ class JoinGameView(LoginRequiredMixin, View):
         return django.http.HttpResponseForbidden("The lobby is full.")
 
 
-@method_decorator(csrf_exempt, name="dispatch")
-class KickPlayerView(View):
+@django.utils.decorators.method_decorator(
+    django.views.decorators.csrf.csrf_exempt,
+    name="dispatch",
+)
+class KickPlayerView(django.views.View):
     def post(self, request, code):
-        game = get_object_or_404(Game, code=code)
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
         if game.host != request.user:
-            return JsonResponse({"error": "You are not a host!"}, status=403)
+            return django.http.JsonResponse(
+                {"error": "You are not a host!"},
+                status=http.HTTPStatus.FORBIDDEN,
+            )
 
         data = json.loads(request.body)
         username = data.get("username")
@@ -155,17 +182,22 @@ class KickPlayerView(View):
         try:
             player = game.players.get(username=username)
             game.players.remove(player)
-            return JsonResponse({"message": f"Player {username} kicked."})
-        except Game.players.model.DoesNotExist:
-            return JsonResponse({"error": "Player not found."}, status=404)
+            return django.http.JsonResponse(
+                {"message": f"Player {username} kicked."},
+            )
+        except game_models.Game.players.model.DoesNotExist:
+            return django.http.JsonResponse(
+                {"error": "Player not found."},
+                status=http.HTTPStatus.NOT_FOUND,
+            )
 
 
 def get_lobby_data(request, code):
-    game = get_object_or_404(Game, code=code)
+    game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
     players_data = list(game.players.values("username"))
 
-    return JsonResponse(
+    return django.http.JsonResponse(
         {
             "players": players_data,
             "status": game.status,

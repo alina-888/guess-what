@@ -1,15 +1,15 @@
-from django.test import TestCase
+import django.test
 
-from game.forms import CreateLobbyForm
+import game.forms
 
 
-class CreateLobbyFormTestCase(TestCase):
+class CreateLobbyFormTestCase(django.test.TestCase):
     def test_valid_form(self):
         form_data = {
             "player_count": 4,
             "round_time": 120,
         }
-        form = CreateLobbyForm(data=form_data)
+        form = game.forms.CreateLobbyForm(data=form_data)
         self.assertTrue(form.is_valid())
 
     def test_invalid_player_count(self):
@@ -17,7 +17,7 @@ class CreateLobbyFormTestCase(TestCase):
             "player_count": 1,
             "round_time": 120,
         }
-        form = CreateLobbyForm(data=form_data)
+        form = game.forms.CreateLobbyForm(data=form_data)
         self.assertFalse(form.is_valid())
         self.assertIn("player_count", form.errors)
 
@@ -26,6 +26,6 @@ class CreateLobbyFormTestCase(TestCase):
             "player_count": 4,
             "round_time": 30,
         }
-        form = CreateLobbyForm(data=form_data)
+        form = game.forms.CreateLobbyForm(data=form_data)
         self.assertFalse(form.is_valid())
         self.assertIn("round_time", form.errors)
