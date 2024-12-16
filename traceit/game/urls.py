@@ -1,25 +1,33 @@
-from django.urls import path
+import django.urls
 
-from game import views
+import game.views
 
 app_name = "game"
 
 urlpatterns = [
-    path("create/", views.GameSettingsView.as_view(), name="create-lobby"),
-    path(
+    django.urls.path(
+        "create/",
+        game.views.GameSettingsView.as_view(),
+        name="create-lobby",
+    ),
+    django.urls.path(
         "lobby/<uuid:code>/",
-        views.JoinGameView.as_view(),
+        game.views.JoinGameView.as_view(),
         name="game-lobby",
     ),
-    path("<uuid:code>/", views.GameLobbyView.as_view(), name="game-play"),
-    path(
+    django.urls.path(
+        "<uuid:code>/",
+        game.views.GameLobbyView.as_view(),
+        name="game-play",
+    ),
+    django.urls.path(
         "get_lobby_data/<uuid:code>/",
-        views.get_lobby_data,
+        game.views.get_lobby_data,
         name="get-lobby-data",
     ),
-    path(
+    django.urls.path(
         "kick/<uuid:code>/",
-        views.KickPlayerView.as_view(),
+        game.views.KickPlayerView.as_view(),
         name="kick-player",
     ),
 ]

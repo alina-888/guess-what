@@ -1,18 +1,18 @@
 import uuid
 
-from django.contrib.auth.models import User
-from django.test import TestCase
+import django.contrib.auth.models
+import django.test
 
-from game.models import Game, Task
+import game.models
 
 
-class GameModelTestCase(TestCase):
+class GameModelTestCase(django.test.TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
+        self.user = django.contrib.auth.models.User.objects.create_user(
             username="test_user",
             password="password",
         )
-        self.game = Game.objects.create(
+        self.game = game.models.Game.objects.create(
             host=self.user,
             player_count=4,
             round_time=120,
@@ -22,13 +22,16 @@ class GameModelTestCase(TestCase):
         self.assertEqual(self.game.host, self.user)
         self.assertEqual(self.game.player_count, 4)
         self.assertEqual(self.game.round_time, 120)
-        self.assertEqual(self.game.status, Game.GameStatus.NOT_STARTED)
+        self.assertEqual(
+            self.game.status,
+            game.models.Game.GameStatus.NOT_STARTED,
+        )
         self.assertIsInstance(self.game.code, uuid.UUID)
 
     def test_is_lobby_full(self):
         self.assertFalse(self.game.is_lobby_full())
         for i in range(4):
-            player = User.objects.create_user(
+            player = django.contrib.auth.models.User.objects.create_user(
                 username=f"player_{i}",
                 password="password",
             )
@@ -37,22 +40,22 @@ class GameModelTestCase(TestCase):
         self.assertTrue(self.game.is_lobby_full())
 
 
-class TaskModelTestCase(TestCase):
+class TaskModelTestCase(django.test.TestCase):
     def setUp(self):
-        self.user1 = User.objects.create_user(
+        self.user1 = django.contrib.auth.models.User.objects.create_user(
             username="artist1",
             password="password",
         )
-        self.user2 = User.objects.create_user(
+        self.user2 = django.contrib.auth.models.User.objects.create_user(
             username="artist2",
             password="password",
         )
-        self.game = Game.objects.create(
+        self.game = game.models.Game.objects.create(
             host=self.user1,
             player_count=2,
             round_time=120,
         )
-        self.task = Task.objects.create(
+        self.task = game.models.Task.objects.create(
             game=self.game,
             noun="Tree",
             adjective="Beautiful",

@@ -53,25 +53,26 @@ class DrawView(django.views.generic.TemplateView):
         )
 
 
-def get_task_data(request, code):
-    game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
+class GetTaskDataView(django.views.generic.View):
+    def get(self, request, code):
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 
-    if (
-        game.status == game_models.Game.GameStatus.DRAWING1
-        and not game.tasks.filter(artist1_finished=False).exists()
-    ):
-        game.status = game_models.Game.GameStatus.DRAWING2
-        game.save()
+        if (
+            game.status == game_models.Game.GameStatus.DRAWING1
+            and not game.tasks.filter(artist1_finished=False).exists()
+        ):
+            game.status = game_models.Game.GameStatus.DRAWING2
+            game.save()
 
-    if (
-        game.status == game_models.Game.GameStatus.DRAWING2
-        and not game.tasks.filter(artist2_finished=False).exists()
-    ):
-        game.status = game_models.Game.GameStatus.GUESS
-        game.save()
+        if (
+            game.status == game_models.Game.GameStatus.DRAWING2
+            and not game.tasks.filter(artist2_finished=False).exists()
+        ):
+            game.status = game_models.Game.GameStatus.GUESS
+            game.save()
 
-    return django.http.JsonResponse(
-        {
-            "game_status": game.status,
-        },
-    )
+        return django.http.JsonResponse(
+            {
+                "game_status": game.status,
+            },
+        )

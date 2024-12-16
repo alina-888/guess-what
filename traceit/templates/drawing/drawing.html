@@ -25,7 +25,7 @@ STATUS {{ game.status }}
 <canvas id="canvas" width="800" height="600"></canvas>
 <script>
     const gameStatus = "{{ game.status }}";
-    const roundTime = {{ game.round_time }};  // Время раунда в секундах
+    const roundTime = {{ game.round_time }};
     {% if game.status == 'D2' %}
       const drawing1_url = "{{ task.drawing1.url }}";
     {% endif %}
