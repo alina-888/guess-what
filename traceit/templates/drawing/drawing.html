@@ -7,24 +7,42 @@
 
 <!--TODO Make proudction task card-->
 <!--TODO show  debug if DEBUG-->
-task debug
-artist1: {{ task.artist1.username }}
-artist2: {{ task.artist2.username }}
-noun: {{ task.noun }}
-adjective: {{ task.adjective }}
-STATUS {{ game.status }}
-
+<div class="container mt-5">
+      <div class="card shadow-sm" style="width: 18rem;">
+          <div class="card-body">
+              <h5 class="card-title text-primary fw-bold">Task</h5>
+              {% if game.status == 'D1' %}
+                  <p class="card-text text-muted">Draw {{ task.noun }}</p>
+              {% elif game.status == 'D2' %}
+                  <p class="card-text text-muted">Make it {{ task.adjective }}</p>
+              {% endif %}
+          </div>
+      </div>
+  </div>
+  {% if debug %}
+    <p class="text-muted">
+      task debug
+      artist1: {{ task.artist1.username }}
+      artist2: {{ task.artist2.username }}
+      noun: {{ task.noun }}
+      adjective: {{ task.adjective }}
+      STATUS {{ game.status }}
+  </p>
+  {% endif %}
 
 <div class="controls">
   <label for="color">Цвет:</label>
   <input type="color" id="color" value="#000000">
+  <!--TODO fix eraser disables on color change only-->
   <label for="size">Размер кисти:</label>
   <input type="range" id="size" value="5" min="1" max="150">
+  <!--TODO make eraser selection visible-->
   <button id="eraser">Ластик</button>
   <button id="save">Сохранить</button>
   <input type="file" id="load" accept="image/*">
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
+<!--TODO forbid drawing if status not D's-->
 <script>
     const gameStatus = "{{ game.status }}";
     {% if game.status == 'D2' %}

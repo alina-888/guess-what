@@ -1,3 +1,4 @@
+import django.conf
 import django.http
 import django.shortcuts
 import django.views
@@ -13,13 +14,13 @@ class DrawView(django.views.generic.TemplateView):
 
     def get(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
-
+        debug = django.conf.settings.DEBUG
         if game.status == game_models.Game.GameStatus.DRAWING1:
             task = game.tasks.get(artist1=request.user)
             return django.shortcuts.render(
                 request,
                 self.template_name,
-                {"game": game, "task": task},
+                {"game": game, "task": task, "debug": debug},
             )
 
         if game.status == game_models.Game.GameStatus.DRAWING2:
@@ -27,7 +28,7 @@ class DrawView(django.views.generic.TemplateView):
             return django.shortcuts.render(
                 request,
                 self.template_name,
-                {"game": game, "task": task},
+                {"game": game, "task": task, "debug": debug},
             )
 
         return django.shortcuts.HttpResponseRedirect(f"/game/{game.code}/")

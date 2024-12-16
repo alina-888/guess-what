@@ -8,15 +8,16 @@ from game.models import Task
 from guess.models import Guess
 
 class GuessView(View):
+    #TODO do not let atrists vote for their own drawings
     def get(self, request, code):
         task = Task.get_current_guesses_task(code)
         if task is None:
-            # TODO  this is not graceful:
-            #  several concurrent requests could lead to inconsitency
+            # TODO this is not graceful:
+            #  several concurrent requests could lead to inconsistency
             task = get_next_task(code)
             task.status = Task.TaskStatus.NOW_GUESS
             task.save()
-
+        # TODO check if voting is over timer or everyone voted
         context = {
             "code": code,
             "task": task,
