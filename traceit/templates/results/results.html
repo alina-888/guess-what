@@ -14,7 +14,7 @@
 </div>
 {% if user.username == game.host.username %}
 
-<form method="POST" action="{% url 'game:game-play' game.code %}">
+<form method="POST" action="{% url 'results:results' game.code %}">
   {% csrf_token %}
   <button
     type="submit"

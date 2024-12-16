@@ -10,137 +10,137 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('game', '0005_alter_game_status'),
+        ("game", "0005_alter_game_status"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='game',
-            options={'verbose_name': 'Game', 'verbose_name_plural': 'Games'},
+            name="game",
+            options={"verbose_name": "Game", "verbose_name_plural": "Games"},
         ),
         migrations.AlterModelOptions(
-            name='task',
-            options={'verbose_name': 'Task', 'verbose_name_plural': 'Tasks'},
+            name="task",
+            options={"verbose_name": "Task", "verbose_name_plural": "Tasks"},
         ),
         migrations.AlterField(
-            model_name='game',
-            name='code',
+            model_name="game",
+            name="code",
             field=models.UUIDField(
                 default=uuid.uuid4,
                 editable=False,
                 unique=True,
-                verbose_name='UUID',
+                verbose_name="UUID",
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='created_on',
+            model_name="game",
+            name="created_on",
             field=models.DateTimeField(
-                auto_now_add=True, verbose_name='Creation date'
+                auto_now_add=True, verbose_name="Creation date"
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='host',
+            model_name="game",
+            name="host",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name='hosted_games',
+                related_name="hosted_games",
                 to=settings.AUTH_USER_MODEL,
-                verbose_name='Host',
+                verbose_name="Host",
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='player_count',
+            model_name="game",
+            name="player_count",
             field=models.PositiveIntegerField(
-                default=2, verbose_name='Player count'
+                default=2, verbose_name="Player count"
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='players',
+            model_name="game",
+            name="players",
             field=models.ManyToManyField(
-                related_name='joined_games',
+                related_name="joined_games",
                 to=settings.AUTH_USER_MODEL,
-                verbose_name='Players',
+                verbose_name="Players",
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='round_time',
+            model_name="game",
+            name="round_time",
             field=models.PositiveIntegerField(
-                default=60, verbose_name='Round time (seconds)'
+                default=60, verbose_name="Round time (seconds)"
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='status',
+            model_name="game",
+            name="status",
             field=models.CharField(
                 choices=[
-                    ('NS', 'Not started'),
-                    ('D1', 'Drawing 1'),
-                    ('D2', 'Drawing 2'),
-                    ('GS', 'Guessing'),
-                    ('VT', 'Voting'),
-                    ('DN', 'Done'),
+                    ("NS", "Not started"),
+                    ("D1", "Drawing 1"),
+                    ("D2", "Drawing 2"),
+                    ("GS", "Guessing"),
+                    ("VT", "Voting"),
+                    ("DN", "Done"),
                 ],
-                default='NS',
+                default="NS",
                 max_length=2,
-                verbose_name='Game status',
+                verbose_name="Game status",
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='adjective',
-            field=models.CharField(max_length=50, verbose_name='Adjective'),
+            model_name="task",
+            name="adjective",
+            field=models.CharField(max_length=50, verbose_name="Adjective"),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='artist1',
+            model_name="task",
+            name="artist1",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name='task1',
+                related_name="task1",
                 to=settings.AUTH_USER_MODEL,
-                verbose_name='Artist 1',
+                verbose_name="Artist 1",
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='artist2',
+            model_name="task",
+            name="artist2",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name='task2',
+                related_name="task2",
                 to=settings.AUTH_USER_MODEL,
-                verbose_name='Artist 2',
+                verbose_name="Artist 2",
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='drawing1',
+            model_name="task",
+            name="drawing1",
             field=models.ImageField(
-                blank=True, null=True, upload_to='', verbose_name='Drawing 1'
+                blank=True, null=True, upload_to="", verbose_name="Drawing 1"
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='drawing2',
+            model_name="task",
+            name="drawing2",
             field=models.ImageField(
-                blank=True, null=True, upload_to='', verbose_name='Drawing 2'
+                blank=True, null=True, upload_to="", verbose_name="Drawing 2"
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='game',
+            model_name="task",
+            name="game",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name='tasks',
-                to='game.game',
-                verbose_name='Game',
+                related_name="tasks",
+                to="game.game",
+                verbose_name="Game",
             ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='noun',
-            field=models.CharField(max_length=50, verbose_name='Noun'),
+            model_name="task",
+            name="noun",
+            field=models.CharField(max_length=50, verbose_name="Noun"),
         ),
     ]

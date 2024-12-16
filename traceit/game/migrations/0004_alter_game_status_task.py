@@ -9,93 +9,93 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('game', '0003_game_player_count'),
+        ("game", "0003_game_player_count"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='game',
-            name='status',
+            model_name="game",
+            name="status",
             field=models.CharField(
                 choices=[
-                    ('not_started', 'Not started'),
-                    ('drawing1', 'Drawing 1'),
-                    ('drawing2', 'Drawing 2'),
-                    ('guessing', 'Guessing'),
-                    ('voting', 'Voting'),
-                    ('done', 'Done'),
+                    ("not_started", "Not started"),
+                    ("drawing1", "Drawing 1"),
+                    ("drawing2", "Drawing 2"),
+                    ("guessing", "Guessing"),
+                    ("voting", "Voting"),
+                    ("done", "Done"),
                 ],
-                default='not_started',
+                default="not_started",
                 max_length=15,
-                verbose_name='game status',
+                verbose_name="game status",
             ),
         ),
         migrations.CreateModel(
-            name='Task',
+            name="Task",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
-                ('noun', models.CharField(max_length=50, verbose_name='noun')),
+                ("noun", models.CharField(max_length=50, verbose_name="noun")),
                 (
-                    'adjective',
-                    models.CharField(max_length=50, verbose_name='adjective'),
+                    "adjective",
+                    models.CharField(max_length=50, verbose_name="adjective"),
                 ),
                 (
-                    'drawing1',
+                    "drawing1",
                     models.ImageField(
                         blank=True,
                         null=True,
-                        upload_to='',
-                        verbose_name='drawing',
+                        upload_to="",
+                        verbose_name="drawing",
                     ),
                 ),
                 (
-                    'drawing2',
+                    "drawing2",
                     models.ImageField(
                         blank=True,
                         null=True,
-                        upload_to='',
-                        verbose_name='drawing',
+                        upload_to="",
+                        verbose_name="drawing",
                     ),
                 ),
                 (
-                    'artist1',
+                    "artist1",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='task1',
+                        related_name="task1",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='artist',
+                        verbose_name="artist",
                     ),
                 ),
                 (
-                    'artist2',
+                    "artist2",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='task2',
+                        related_name="task2",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='artist',
+                        verbose_name="artist",
                     ),
                 ),
                 (
-                    'game',
+                    "game",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='tasks',
-                        to='game.game',
-                        verbose_name='game',
+                        related_name="tasks",
+                        to="game.game",
+                        verbose_name="game",
                     ),
                 ),
             ],
             options={
-                'verbose_name': 'task',
-                'verbose_name_plural': 'tasks',
+                "verbose_name": "task",
+                "verbose_name_plural": "tasks",
             },
         ),
     ]

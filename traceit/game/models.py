@@ -111,6 +111,11 @@ class Task(django.db.models.Model):
     )
     artist1_finished = django.db.models.BooleanField(default=False)
     artist2_finished = django.db.models.BooleanField(default=False)
+    is_published = django.db.models.BooleanField(
+        default=False,
+        verbose_name="Опубликовано",
+        help_text="Флаг, показывающий, опубликован ли результат",
+    )
 
     class Meta:
         verbose_name = "Task"

@@ -9,4 +9,5 @@ urlpatterns = [
         "<code>/",
         results.views.ResultsView.as_view(),
         name="results",
-    )]
+    )
+]
