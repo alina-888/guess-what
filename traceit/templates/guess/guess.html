@@ -4,32 +4,34 @@
 {% block content %}
 <h1>Guess</h1>
 <div class="row">
-<div class="container col-6">
-  <img src="{{ task.drawing2.url }}" alt="task image" class="img-fluid">
-</div>
-<div class="col-6">
-  <div id="guesses" class="container">
-    <p>What's on the picture?</p>
+  <div class="container col-6">
+    <img src="{{ task.drawing2.url }}" alt="task image" class="img-fluid">
+  </div>
+  <div class="col-6">
+    <div id="guesses" class="container">
+      <p>What's on the picture?</p>
 
-    {% for guess in guesses %}
-    <div class="card">
-      <div class="card-body">
-        <h5 class="card-title">{{ guess.text }}</h5>
-        <p class="card-text">{{ guess.votes }}</p>
-        <button>Vote</button>
+      {% for guess in guesses %}
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">{{ guess.text }}</h5>
+          <p class="card-text">{{ guess.votes }}</p>
+          <button>Vote</button>
+        </div>
+      </div>
+      {% endfor %}
+
+
+      <div class="container">
+          <form method="POST" id="new_guess" class="input-group">
+              <input type="text" name="guess" placeholder="Enter your guess" id="guess_input" class="input-group-text">
+              <input type="submit" value="Guess" class="button btn btn-primary rounded disabled" id="guess_button" disabled>
+              {% csrf_token %}
+          </form>
+      </div>
     </div>
-    {% endfor %}
-  </div>
-
-  <div class="container">
-      <form method="POST" id="new_guess" class="input-group">
-          <input type="text" name="guess" placeholder="Enter your guess" id="guess_input" class="input-group-text">
-          <input type="submit" value="Guess" class="button btn btn-primary rounded disabled" id="guess_button" disabled>
-          {% csrf_token %}
-      </form>
   </div>
 </div>
-  </div>
 <script>
     const get_guesses_url = "{% url 'guess:get_guesses' code %}";
     const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";
@@ -37,10 +39,6 @@
     document.addEventListener('DOMContentLoaded', function () {
     const input = document.querySelector('#guess_input');
     const button = document.querySelector('#guess_button');
-
-    function getCSRFToken() {
-      return document.querySelector('[name=csrfmiddlewaretoken]').value;
-    }
 
     input.addEventListener('input', function () {
           // Если поле не пустое, активируем кнопку
@@ -86,6 +84,10 @@
           voteButton.className = 'btn col-2'; // Apply Bootstrap button clas
           voteButton.innerHTML = '<img src="{% static "img/hand-thumbs-up.svg" %}" alt="Hands up" width="32" height="32">';
           cardBody.appendChild(voteButton);
+
+          function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+          }
 
           voteButton.addEventListener('click', function () {
           fetch(`/vote/${guess.id}/`, { // URL для голосования

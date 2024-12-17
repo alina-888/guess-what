@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
 from game.models import Task
-from guess.models import Guess
+from guess.models import Guess, Vote
 
 class GuessView(View):
     #TODO do not let atrists guess/vote for their own drawings
@@ -85,10 +85,12 @@ def vote(request, code):
     if request.method == "POST":
         try:
             task = Task.get_current_guesses_task(code)
+
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
+
             data = json.loads(request.body)  # Parse JSON data
-            guess_text = data.get("guess", "").strip()
+            guess_text = data.get("text", "").strip()
             if not guess_text:
                 return JsonResponse({"error": "Guess text is required"}, status=400)
 
@@ -99,9 +101,13 @@ def vote(request, code):
             if guess.votes.filter(user=request.user).exists():
                 return JsonResponse({"error": "User already voted"}, status=200)
 
-            guess.votes.create(user=request.user)
-            guess.save()
-
+            vote = Vote.objects.create(
+                game=task.game,
+                task=task,
+                voter=request.user,
+                guess=guess,
+            )
+            vote.save()
             # return guesses
             return get_guesses(request, code, task)
         except Exception as e:
