@@ -11,6 +11,11 @@ urlpatterns = [
         name="create-lobby",
     ),
     django.urls.path(
+        "error/",
+        game.views.ErrorPageView.as_view(),
+        name="error-page",
+    ),
+    django.urls.path(
         "lobby/<uuid:code>/",
         game.views.JoinGameView.as_view(),
         name="game-lobby",

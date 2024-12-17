@@ -6,16 +6,20 @@ import django
 import django.contrib.auth.mixins
 import django.http
 import django.shortcuts
+import django.utils
 import django.utils.decorators
 import django.views
 import django.views.decorators.csrf
 
 import game.forms as game_forms
 import game.models as game_models
-import game.words as words
-
+import game.words as game_words
 
 __all__ = []
+
+
+class ErrorPageView(django.views.generic.TemplateView):
+    template_name = "game/error_page.html"
 
 
 class GameSettingsView(django.views.View):
@@ -119,9 +123,9 @@ class GameLobbyView(django.views.View):
             for i in range(len(players)):
                 artist1 = players[i]
                 artist2 = players[(i + 1) % len(players)]
-                phrase = words.generate_phrase()
+                phrase = game_words.generate_phrase()
                 while not is_duplicate_phrase(phrase, phrases):
-                    phrase = words.generate_phrase()
+                    phrase = game_words.generate_phrase()
 
                 phrases.append(phrase)
                 task = game_models.Task(
@@ -194,6 +198,29 @@ class KickPlayerView(django.views.View):
 
 def get_lobby_data(request, code):
     game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
+
+    if (
+        game.players.count() == 1
+        and django.utils.timezone.now() - game.created_on
+        > django.utils.timezone.timedelta(minutes=10)
+    ):
+        return django.http.JsonResponse(
+            {
+                "error": "No one joined the lobby for 10 minutes.",
+            },
+            status=http.HTTPStatus.BAD_REQUEST,
+        )
+
+    if (
+        django.utils.timezone.now() - game.created_on
+        > django.utils.timezone.timedelta(minutes=20)
+    ):
+        return django.http.JsonResponse(
+            {
+                "error": "The host did not start the game for 20 minutes.",
+            },
+            status=http.HTTPStatus.BAD_REQUEST,
+        )
 
     players_data = list(game.players.values("username"))
 

@@ -1,10 +1,12 @@
 import http
+import json
 
 import django.contrib.auth.models
 import django.test
 import django.urls
 
 import game.models as game_models
+import game.views as game_views
 
 
 class GameSettingsViewTestCase(django.test.TestCase):
@@ -88,3 +90,89 @@ class KickPlayerViewTestCase(django.test.TestCase):
         )
         self.assertEqual(response.status_code, http.HTTPStatus.OK)
         self.assertNotIn(self.player, self.game.players.all())
+
+
+User = django.contrib.auth.models.User
+
+
+class GetLobbyDataTests(django.test.TestCase):
+    def setUp(self):
+        self.factory = django.test.RequestFactory()
+        self.host_user = User.objects.create_user(
+            username="host",
+            password="password",
+        )
+        self.player_user1 = User.objects.create_user(
+            username="player1",
+            password="password",
+        )
+        self.player_user2 = User.objects.create_user(
+            username="player2",
+            password="password",
+        )
+        self.game = game_models.Game.objects.create(host=self.host_user)
+
+    def test_no_players_joined_for_10_minutes(self):
+        self.game.created_on = (
+            django.utils.timezone.now()
+            - django.utils.timezone.timedelta(minutes=15)
+        )
+        self.game.players.add(self.player_user1)
+        self.game.save()
+
+        request = self.factory.get("/lobby/" + str(self.game.code))
+        request.user = self.host_user
+
+        response = game_views.get_lobby_data(request, self.game.code)
+
+        self.assertEqual(response.status_code, http.HTTPStatus.BAD_REQUEST)
+        self.assertEqual(
+            json.loads(response.content),
+            {"error": "No one joined the lobby for 10 minutes."},
+        )
+
+    def test_host_did_not_start_game_for_20_minutes(self):
+        self.game.created_on = (
+            django.utils.timezone.now()
+            - django.utils.timezone.timedelta(minutes=21)
+        )
+        self.game.players.add(self.player_user1)
+        self.game.players.add(self.player_user2)
+        self.game.save()
+
+        request = self.factory.get("/lobby/" + str(self.game.code))
+        request.user = self.host_user
+
+        response = game_views.get_lobby_data(request, self.game.code)
+
+        self.assertEqual(response.status_code, http.HTTPStatus.BAD_REQUEST)
+        self.assertEqual(
+            json.loads(response.content),
+            {"error": "The host did not start the game for 20 minutes."},
+        )
+
+    def test_valid_lobby_data(self):
+        self.game.players.add(self.player_user1)
+        self.game.players.add(self.player_user2)
+        self.game.save()
+
+        request = self.factory.get("/lobby/" + str(self.game.code))
+        request.user = self.host_user
+
+        response = game_views.get_lobby_data(request, self.game.code)
+
+        self.assertEqual(response.status_code, http.HTTPStatus.OK)
+        players = [
+            {"username": self.player_user1.username},
+            {"username": self.player_user2.username},
+        ]
+
+        self.assertEqual(json.loads(response.content)["players"], players)
+        self.assertEqual(
+            json.loads(response.content)["status"],
+            self.game.status,
+        )
+        self.assertEqual(
+            json.loads(response.content)["is_full"],
+            self.game.is_lobby_full(),
+        )
