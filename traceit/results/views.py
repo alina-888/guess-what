@@ -22,10 +22,9 @@ class ResultsView(django.views.generic.TemplateView):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
         if request.user != game.host:
             return django.http.HttpResponseForbidden(
-                "Вы не можете публиковать результаты для этой игры."
+                "Вы не можете публиковать результаты для этой игры.",
             )
 
-        # Обновляем статус задач на "На проверке"
         tasks = game.tasks.all()
         for task in tasks:
             if not task.is_published:
