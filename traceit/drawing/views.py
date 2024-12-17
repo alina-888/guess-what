@@ -4,7 +4,6 @@ import django.views
 
 import game.models as game_models
 
-
 __all__ = []
 
 
