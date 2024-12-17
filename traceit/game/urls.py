@@ -35,4 +35,9 @@ urlpatterns = [
         game.views.KickPlayerView.as_view(),
         name="kick-player",
     ),
+    django.urls.path(
+        "open_lobbies/",
+        game.views.OpenLobbiesView.as_view(),
+        name="open-lobbies",
+    ),
 ]

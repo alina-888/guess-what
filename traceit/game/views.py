@@ -1,3 +1,4 @@
+import datetime
 import http
 import json
 import random
@@ -33,11 +34,13 @@ class GameSettingsView(django.views.View):
 
     def post(self, request):
         form = game_forms.CreateLobbyForm(request.POST)
+        is_public = request.POST.get("is_public") == "on"
         if form.is_valid():
             game = game_models.Game.objects.create(
                 host=request.user,
                 round_time=form.cleaned_data["round_time"],
                 player_count=form.cleaned_data["player_count"],
+                is_public=is_public,
             )
             return django.http.HttpResponseRedirect(
                 f"/game/lobby/{game.code}/",
@@ -194,6 +197,21 @@ class KickPlayerView(django.views.View):
                 {"error": "Player not found."},
                 status=http.HTTPStatus.NOT_FOUND,
             )
+
+
+class OpenLobbiesView(django.views.View):
+    def get(self, request):
+        games = game_models.Game.objects.filter(
+            is_public=True,
+            status="NS",
+            created_on__gte=django.utils.timezone.now()
+            - datetime.timedelta(minutes=5),
+        )
+        return django.shortcuts.render(
+            request,
+            "game/open_lobbies.html",
+            {"games": games},
+        )
 
 
 def get_lobby_data(request, code):

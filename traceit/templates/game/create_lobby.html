@@ -2,6 +2,9 @@
 
 {% block title %}Game settings{% endblock %}
 {% block content %}
-<h1 class="text-center" style="color: #495057;">Game settings</h1>
-{% include "includes/form.html" with submit_value="Create a game"%}
+<div class="mt-3">
+    <a href="{% url "game:open-lobbies" %}" class="btn btn-primary btn-sm">Join the open lobby!</a>
+    <h1 class="text-center" style="color: #495057;">Game settings</h1>
+    {% include "includes/form.html" with submit_value="Create a game"%}
+</div>
 {% endblock %}

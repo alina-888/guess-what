@@ -21,9 +21,16 @@
     <span class="visually-hidden">...</span>
   </div>
 </div>
+{% if game.players.count != game.player_count %}
+<h1 class="text-center" style="color: #495057">
+  Waiting for other players...
+</h1>
+{% else %}
 <h1 class="text-center" style="color: #495057">
   Waiting for the host to start the game...
 </h1>
+{% endif %}
+
 {% endif %}
 <div class="table-responsive">
   <table class="table table-sm" id="player-table" style="width: 150px">

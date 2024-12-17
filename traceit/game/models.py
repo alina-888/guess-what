@@ -3,9 +3,6 @@ import uuid
 import django.contrib.auth.models
 import django.core.exceptions
 import django.db
-import django.contrib.auth.models
-import django.core.exceptions
-import django.db
 
 
 class Game(django.db.models.Model):
@@ -66,6 +63,11 @@ class Game(django.db.models.Model):
         verbose_name="Player count",
         default=2,
     )
+    is_public = django.db.models.BooleanField(
+        verbose_name="Is public",
+        default=False,
+    )
+    created_on = django.db.models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = "Game"
