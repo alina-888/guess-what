@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Game detail{% endblock %}
+{% block content %}
+
+<div class="container">
+  <div class="card mb-3" style="max-width: 1440px; margin-top:1rem;">
+    <div class="row g-0">
+      <h5 class="card-title text-center">{{ game.host.username }}'s round</h5>
+      <div class="col-md-4 justify-content-center">
+        <table class="table table-sm" style="width: 200px; margin-top:3rem; margin-left:1rem;">
+          <thead>
+            <caption>
+              Players of this round
+            </caption>
+    
+          </thead>
+          <tbody>
+            {% for player in players %}
+            <tr>
+    
+              <td>{% if player.profile.image %}
+                    <img src="{{ player.profile.image.url }}" alt="{{ player.username }}" width="40" style="border-radius: 50%;">
+                  {% else %}
+                  <img src="{% static 'img/default_avatar.png' %}" alt="{{ player.username }}" width="40" style="border-radius: 50%;">
+                  {% endif %}
+              </td>
+              <td>{{ player.username }}</td>
+            </tr>
+    
+            {% endfor %}
+          </tbody>
+        </table>
+
+      </div>
+      <div class="col-md-8">
+        <div class="card-body">
+          <div id="carouselExample" class="carousel slide">
+            <div class="carousel-inner">
+              {% for task in tasks %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <img src="{{ task.drawing2.url }}" class="d-block w-100" alt="..." style="border: 1px solid #d2d2d2; border-radius:8px;">
+                <h6>{{ task.adjective }} {{ task.noun }}</h6>
+              </div>
+              {% endfor %}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev"
+              style="z-index: 0">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Предыдущий</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Следующий</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="card mb-3" style="max-width: 540px;">
+  <div class="row g-0">
+    <div class="col-md-4">
+      <div id="carouselExample" class="carousel slide">
+        <div class="carousel-inner">
+          {% for task in tasks %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <img src="{{ task.drawing2.url }}" class="d-block w-100" alt="..." style="border: 1px solid black; border-radius:2px">
+          </div>
+          {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev"
+          style="z-index: 0">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Предыдущий</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Следующий</span>
+        </button>
+      </div>
+
+    </div>
+    <div class="col-md-8">
+      <div class="card-body">
+        <h5 class="card-title">{{ game.host.username }}'s round</h5>
+        <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
+        <p class="card-text"><small class="text-muted">Last updated 3 mins ago</small></p>
+      </div>
+    </div>
+  </div>
+</div>
