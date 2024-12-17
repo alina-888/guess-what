@@ -98,7 +98,7 @@ def vote(request, code):
             if not guess:
                 return JsonResponse({"error": "Guess not found"}, status=404)
 
-            if guess.votes.filter(user=request.user).exists():
+            if Vote.objects.filter(voter=request.user).exists():
                 return JsonResponse({"error": "User already voted"}, status=200)
 
             vote = Vote.objects.create(
