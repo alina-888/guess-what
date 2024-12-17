@@ -61,7 +61,7 @@
       const container = document.querySelector('#guesses.container');
       container.innerHTML = '';
       try {
-         data.forEach(guess => {
+         data.forEach((guess,index) => {
           // Create the card container
           const card = document.createElement('div');
           card.className = 'card'; // Apply the card class
@@ -94,17 +94,19 @@
           }
 
           voteButton.addEventListener('click', function () {
-          fetch(`/vote/${guess.id}/`, { // URL для голосования
+          fetch(vote_url, { // URL для голосования
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCSRFToken(), // Получаем CSRF-токен
             },
+              body: JSON.stringify({ guess_id: guess.id }) // Отправляем ID догадки
           })
           .then(response => response.json())
           .then(updatedGuess => {
             console.log('Vote successful:', updatedGuess);
-            cardText.textContent = `Votes: ${updatedGuess.votes}`; // Обновляем количество голосов
+              let numVotes = updatedGuess[index].number_votes;
+              cardText.textContent = `Votes: ${numVotes}`; // Обновляем количество голосов
           })
           .catch(error => console.error('Error:', error));
     });

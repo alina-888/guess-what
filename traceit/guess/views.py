@@ -1,5 +1,7 @@
 import json
 
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -7,7 +9,7 @@ from django.views import View
 from game.models import Task
 from guess.models import Guess, Vote
 
-class GuessView(View):
+class GuessView(LoginRequiredMixin, View):
     #TODO do not let atrists guess/vote for their own drawings
     def get(self, request, code):
         task = Task.get_current_guesses_task(code)
@@ -37,6 +39,7 @@ class GuessView(View):
 
         return render(request, "guess/guess.html", {"code": code})
 
+@login_required
 def submit_new_guess(request, code):
     # add new guess
     if request.method == "POST":
@@ -65,6 +68,7 @@ def submit_new_guess(request, code):
 
     return JsonResponse({"error": "Invalid request method"}, status=405)
 
+@login_required
 def get_guesses(request, code,task=None):
     if task is None:
         task = Task.get_current_guesses_task(code)
@@ -72,14 +76,15 @@ def get_guesses(request, code,task=None):
         Guess.objects.filter(game__code=code)
         .filter(task=task)
         .annotate(number_votes=Count("votes"))
-        .values("text", "number_votes")
+        .values("id", "text", "number_votes")
     )
     return JsonResponse(list(guess_list), safe=False)
 
+@login_required
 def get_next_task(code):
     return Task.objects.filter(game__code= code, status=Task.TaskStatus.BEFORE_GUESS).first()
 
-
+@login_required
 def vote(request, code):
     # add new vote
     if request.method == "POST":
@@ -90,24 +95,23 @@ def vote(request, code):
                 return JsonResponse({"error": "Task not found"}, status=404)
 
             data = json.loads(request.body)  # Parse JSON data
-            guess_text = data.get("text", "").strip()
-            if not guess_text:
-                return JsonResponse({"error": "Guess text is required"}, status=400)
+            guess_id = str(data.get("guess_id", "")).strip()
+            if not guess_id:
+                return JsonResponse({"error": "Guess id is required"}, status=400)
 
-            guess = Guess.objects.filter(task=task, text=guess_text).first()
+            guess = Guess.objects.filter(task=task, id=guess_id).first()
             if not guess:
                 return JsonResponse({"error": "Guess not found"}, status=404)
 
-            if Vote.objects.filter(voter=request.user).exists():
-                return JsonResponse({"error": "User already voted"}, status=200)
+            if not Vote.objects.filter(voter=request.user).exists():
+                vote = Vote.objects.create(
+                    game=task.game,
+                    task=task,
+                    voter=request.user,
+                    guess=guess,
+                )
+                vote.save()
 
-            vote = Vote.objects.create(
-                game=task.game,
-                task=task,
-                voter=request.user,
-                guess=guess,
-            )
-            vote.save()
             # return guesses
             return get_guesses(request, code, task)
         except Exception as e:
