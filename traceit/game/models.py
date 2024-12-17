@@ -3,6 +3,9 @@ import uuid
 import django.contrib.auth.models
 import django.core.exceptions
 import django.db
+import django.contrib.auth.models
+import django.core.exceptions
+import django.db
 
 
 class Game(django.db.models.Model):

@@ -1,34 +1,32 @@
-
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Drawing{% endblock %}
-{% block content %}
+{% extends "base.html" %} 
+{% load static %} 
+{% block title %}Drawing{% endblock%} 
+{% block content %} 
 {% csrf_token %}
-<link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
-task debug
-artist1: {{ task.artist1.username }}
-artist2: {{ task.artist2.username }}
-noun: {{ task.noun }}
+<link rel="stylesheet" href="{% static 'css/canvas_style.css' %}" />
+task debug 
+artist1: {{ task.artist1.username }} 
+artist2: {{task.artist2.username }} 
+noun: {{ task.noun }} 
 adjective: {{ task.adjective }}
 STATUS {{ game.status }}
 <div id="timer">Времени осталось: {{ game.round_time }} секунд</div>
-
 <div class="controls">
   <label for="color">Цвет:</label>
-  <input type="color" id="color" value="#000000">
+  <input type="color" id="color" value="#000000" />
   <label for="size">Размер кисти:</label>
-  <input type="range" id="size" value="5" min="1" max="150">
+  <input type="range" id="size" value="5" min="1" max="150" />
   <button id="eraser">Ластик</button>
   <button id="save">Сохранить</button>
-  <input type="file" id="load" accept="image/*">
+  <input type="file" id="load" accept="image/*" />
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
 <script>
-    const gameStatus = "{{ game.status }}";
-    const roundTime = {{ game.round_time }};
-    {% if game.status == 'D2' %}
-      const drawing1_url = "{{ task.drawing1.url }}";
-    {% endif %}
+  const gameStatus = "{{ game.status }}";
+  const roundTime = {{ game.round_time }};
+  {% if game.status == 'D2' %}
+  const drawing1_url = "{{ task.drawing1.url }}";
+  {% endif %}
 </script>
 <script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>
 <script src="{% static 'js/timer.js' %}?v={{ now|date:'U' }}"></script>

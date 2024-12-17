@@ -13,31 +13,31 @@
     const abortController = new AbortController();
 
     function checkStatus(data) {
-        if (data.game_status !== initGameStatus) {
-            clearInterval(intervalId);
-            //Redirect to the game page
-            stopFetching();
-            window.location.href = '/game/' + gameCode + '/';
-        }
+      if (data.game_status !== initGameStatus) {
+        clearInterval(intervalId);
+        //Redirect to the game page
+        stopFetching();
+        window.location.href = '/game/' + gameCode + '/';
+      }
     }
 
     function fetchLobbyData() {
-        fetch(get_data_url, {
-            method: 'GET',
-            signal: abortController.signal,
+      fetch(get_data_url, {
+        method: 'GET',
+        signal: abortController.signal,
+      })
+        .then(response => response.json())
+        .then(data => checkStatus(data))
+        .catch(error => {
+          if (error.name === 'AbortError') {
+            console.log('Request aborted.');
+          } else {
+            console.error('Error:', error);
+          }
         })
-            .then(response => response.json())
-            .then(data => checkStatus(data))
-            .catch(error => {
-                if (error.name === 'AbortError') {
-                    console.log('Request aborted.');
-                } else {
-                    console.error('Error:', error);
-                }
-            })
-            .finally(() => {
-                setTimeout(fetchLobbyData, 1000); // Schedule the next fetch
-            });
+        .finally(() => {
+          setTimeout(fetchLobbyData, 1000); // Schedule the next fetch
+        });
     }
 
     // Start fetching
@@ -45,7 +45,7 @@
 
     // Abort fetches when needed
     function stopFetching() {
-        abortController.abort();
+      abortController.abort();
     }
   };
 </script>

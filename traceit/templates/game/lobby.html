@@ -10,12 +10,7 @@
   </button>
   <form method="POST" action="{% url 'game:game-play' game.code %}">
     {% csrf_token %}
-    <button
-      type="submit"
-      class="btn btn-primary btn-lg text"
-      id="startbtn"
-      style="margin-top: 10px"
-    >
+    <button type="submit" class="btn btn-primary btn-lg text" id="startbtn" style="margin-top: 10px">
       Start Game
     </button>
   </form>
@@ -50,121 +45,129 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-      const copyButton = document.getElementById("copy");
+    const copyButton = document.getElementById("copy");
 
-      copyButton.addEventListener("click", function () {
-          const currentUrl = window.location.href;
+    copyButton.addEventListener("click", function () {
+      const currentUrl = window.location.href;
 
-          navigator.clipboard.writeText(currentUrl).then(function () {
-              copyButton.textContent = "Copied!";
-          }).catch(function (error) {
-              console.error("Failed to copy the link:", error);
-              alert("Failed to copy the link.");
-          });
+      navigator.clipboard.writeText(currentUrl).then(function () {
+        copyButton.textContent = "Copied!";
+      }).catch(function (error) {
+        console.error("Failed to copy the link:", error);
+        alert("Failed to copy the link.");
       });
+    });
   });
 
   window.onload = function () {
-      const get_data_url = "{% url 'game:get-lobby-data' game.code %}";
-      const playerList = document.getElementById('player-list');
-      const gameCode = "{{ game.code }}";
-      let intervalId = null;
-      const abortController = new AbortController();
+    const get_data_url = "{% url 'game:get-lobby-data' game.code %}";
+    const playerList = document.getElementById('player-list');
+    const gameCode = "{{ game.code }}";
+    let intervalId = null;
+    const abortController = new AbortController();
 
-      function drawMessages(data) {
-          const playerTable = document.getElementById("player-table").getElementsByTagName("tbody")[0];
-          console.log(data);
+    function drawMessages(data) {
+      const playerTable = document.getElementById("player-table").getElementsByTagName("tbody")[0];
+      console.log(data);
 
-          if (!playerTable) {
-              console.error("Table of players not found!");
-              return data;
-          }
-
-          playerTable.innerHTML = "";
-
-          data.players.forEach((player, index) => {
-              const row = playerTable.insertRow();
-
-              const cellNumber = row.insertCell(0);
-              cellNumber.textContent = index + 1;
-
-              const cellUsername = row.insertCell(1);
-              cellUsername.textContent = player.username;
-
-              //TODO: Do not show kick button for the host
-              {% if user.username == game.host.username %}
-              const cellAction = row.insertCell(2);
-              const kickButton = document.createElement("button");
-              kickButton.textContent = "Kick";
-              kickButton.className = "btn btn-danger btn-sm";
-              kickButton.onclick = function () {
-                  kickPlayer(player.username);
-              };
-              cellAction.appendChild(kickButton);
-              {% endif %}
-          });
-
-          return data;
+      if (!playerTable) {
+        console.error("Table of players not found!");
+        return data;
       }
 
-      function kickPlayer(username) {
-          const kickUrl = "{% url 'game:kick-player' game.code %}";
-          fetch(kickUrl, {
-              method: "POST",
-              headers: {
-                  "Content-Type": "application/json",
-                  "X-CSRFToken": "{{ csrf_token }}",
-              },
-              body: JSON.stringify({ username: username }),
-          })
-              .then((response) => {
-                  if (response.ok) {
-                      alert(username + ' was kicked');
-                  } else {
-                      alert('Cannot kick ' + username);
-                  }
-              })
-              .catch((error) => console.error("Error:", error));
-      }
+      playerTable.innerHTML = "";
 
-      function checkGameStatus(data) {
-          if (data.status !== "NS") {
-              window.location.href = '/game/' + gameCode + '/';
-          }
-          return data
-      }
+      data.players.forEach((player, index) => {
+        const row = playerTable.insertRow();
 
-      function checkIsFull(data) {
-          const start_btn = document.getElementById("startbtn");
-          if (data.is_full === true) {
-              start_btn.removeAttribute('disabled');
+        const cellNumber = row.insertCell(0);
+        cellNumber.textContent = index + 1;
+
+        const cellUsername = row.insertCell(1);
+        cellUsername.textContent = player.username;
+
+        //TODO: Do not show kick button for the host
+        {% if user.username == game.host.username %}
+        const cellAction = row.insertCell(2);
+        const kickButton = document.createElement("button");
+        kickButton.textContent = "Kick";
+        kickButton.className = "btn btn-danger btn-sm";
+        kickButton.onclick = function () {
+          kickPlayer(player.username);
+        };
+        cellAction.appendChild(kickButton);
+        {% endif %}
+      });
+
+      return data;
+    }
+
+    function kickPlayer(username) {
+      const kickUrl = "{% url 'game:kick-player' game.code %}";
+      fetch(kickUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({ username: username }),
+      })
+        .then((response) => {
+          if (response.ok) {
+            alert(username + ' was kicked');
           } else {
-              start_btn.setAttribute('disabled', '');
+            alert('Cannot kick ' + username);
           }
-          return data;
+        })
+        .catch((error) => console.error("Error:", error));
+    }
+
+    function checkGameStatus(data) {
+      if (data.status !== "NS") {
+        window.location.href = '/game/' + gameCode + '/';
       }
+      return data
+    }
 
-
-      function fetchLobbyData() {
-          fetch(get_data_url, {
-              method: 'GET',
-              signal: abortController.signal,
-          })
-              .then(response => response.json())
-              .then(data => drawMessages(data))
-              .then(data => checkGameStatus(data))
-              .then(data => checkIsFull(data))
-              .catch(error => {
-                  if (error.name === 'AbortError') {
-                      console.log('Request aborted.');
-                  } else {
-                      console.error('Error:', error);
-                  }
-              });
+    function checkIsFull(data) {
+      const start_btn = document.getElementById("startbtn");
+      if (data.is_full === true) {
+        start_btn.removeAttribute('disabled');
+      } else {
+        start_btn.setAttribute('disabled', '');
       }
+      return data;
+    }
 
-      intervalId = setInterval(fetchLobbyData, 5000);
-      fetchLobbyData();
+
+    function fetchLobbyData() {
+      fetch(get_data_url, {
+        method: 'GET',
+        signal: abortController.signal,
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Error: ' + response.status + ' ' + response.statusText);
+          }
+          return response.json();
+        })
+        .then(data => drawMessages(data))
+        .then(data => checkGameStatus(data))
+        .then(data => checkIsFull(data))
+        .catch(error => {
+          if (error.name === 'AbortError') {
+            console.log('Request aborted.');
+          } else {
+            console.error('Error:', error);
+            if (error.message.includes('Error: 400')) {
+              window.location.href = '/game/error/';
+            }
+          }
+        });
+    }
+
+    intervalId = setInterval(fetchLobbyData, 5000);
+    fetchLobbyData();
   };
 </script>
 

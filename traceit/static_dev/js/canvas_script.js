@@ -33,6 +33,7 @@ canvas.addEventListener("mousemove", (e) => {
   ctx.lineWidth = brushSize;
   ctx.lineCap = "round";
   ctx.strokeStyle = currentColor;
+
   // Сглаживание линий
   ctx.beginPath();
   ctx.moveTo(lastX, lastY);
@@ -78,7 +79,6 @@ if (gameStatus === "D2") {
     };
     img.src = drawing1_url;
 }
-
 
 // Отправка изображения на сервер
 saveButton.addEventListener("click", () => {
