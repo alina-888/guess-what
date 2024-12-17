@@ -3,56 +3,117 @@
 {% block title %}Guess{% endblock %}
 {% block content %}
 <h1>Guess</h1>
-<div class="container">
+<div class="row">
+<div class="container col-6">
   <img src="{{ task.drawing2.url }}" alt="task image" class="img-fluid">
 </div>
+<div class="col-6">
+  <div id="guesses" class="container">
+    <p>What's on the picture?</p>
 
-<div id="guesses" class="container">
-  <p>What's on the picture?</p>
-
-  {% for guess in guesses %}
-        <p>{{ guess.text }}</p>
-        <p>{{ guess.votes }}</p>
+    {% for guess in guesses %}
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">{{ guess.text }}</h5>
+        <p class="card-text">{{ guess.votes }}</p>
         <button>Vote</button>
-  {% endfor %}
-</div>
+    </div>
+    {% endfor %}
+  </div>
 
-<div id="new_guess" class="container">
-    <form method="POST">
-        <input type="text" name="guess" placeholder="Enter your guess">
-        <input type="submit" value="Guess" class="button">
-        {% csrf_token %}
-    </form>
+  <div class="container">
+      <form method="POST" id="new_guess" class="input-group">
+          <input type="text" name="guess" placeholder="Enter your guess" id="guess_input" class="input-group-text">
+          <input type="submit" value="Guess" class="button btn btn-primary rounded disabled" id="guess_button" disabled>
+          {% csrf_token %}
+      </form>
+  </div>
 </div>
+  </div>
 <script>
     const get_guesses_url = "{% url 'guess:get_guesses' code %}";
     const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";
 
+    document.addEventListener('DOMContentLoaded', function () {
+    const input = document.querySelector('#guess_input');
+    const button = document.querySelector('#guess_button');
+
+    function getCSRFToken() {
+      return document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+
+    input.addEventListener('input', function () {
+          // Если поле не пустое, активируем кнопку
+          if (input.value.trim().length > 0) {
+              button.disabled = false;
+              button.classList.remove('disabled');
+          } else {
+              // Если поле пустое, деактивируем кнопку
+              button.disabled = true;
+              button.classList.add('disabled');
+          }
+        });
+    });
+
     function redraw_votes(data) {
       const container = document.querySelector('#guesses.container');
       container.innerHTML = '';
-      data.forEach(guess => {
-        const row = document.createElement('div');
-        row.style.display = 'flex'; // Display elements in a row
-        row.style.alignItems = 'center'; // Align items vertically in the center
-        row.style.gap = '10px'; // Add spacing between elements
-        const p = document.createElement('p');
-        p.textContent = guess.text;
-        row.appendChild(p);
+      try {
+         data.forEach(guess => {
+          // Create the card container
+          const card = document.createElement('div');
+          card.className = 'card'; // Apply the card class
+          card.style.marginBottom = '10px'; // Add spacing between cards
 
-        // Create and append the number of votes
-        const pNum = document.createElement('p');
-        pNum.textContent = guess.votes;
-        row.appendChild(pNum);
+          // Create the card body
+          const cardBody = document.createElement('div');
+          cardBody.className = 'card-body row'; // Apply the card-body class
 
-        // Create and append the vote button
-        const button = document.createElement('button');
-        button.textContent = 'Vote';
-        row.appendChild(button);
+          // Create and append the card title (guess text)
+          const cardTitle = document.createElement('h5');
+          cardTitle.className = 'card-title col-6'; // Apply the card-title class
+          cardTitle.textContent = guess.text; // Set the guess text
+          cardBody.appendChild(cardTitle);
 
-        // Append the row to the container
-        container.appendChild(row);
-      });
+          // Create and append the card text (number of votes)
+          const cardText = document.createElement('p');
+          cardText.className = 'card-text col-4'; // Apply the card-text class
+          cardText.textContent = `Votes: ${guess.votes}`; // Set the vote count
+          cardBody.appendChild(cardText);
+
+          // Create and append the vote button
+          const voteButton = document.createElement('button');
+          voteButton.className = 'btn col-2'; // Apply Bootstrap button clas
+          voteButton.innerHTML = '<img src="{% static "img/hand-thumbs-up.svg" %}" alt="Hands up" width="32" height="32">';
+          cardBody.appendChild(voteButton);
+
+          voteButton.addEventListener('click', function () {
+          fetch(`/vote/${guess.id}/`, { // URL для голосования
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken(), // Получаем CSRF-токен
+            },
+          })
+          .then(response => response.json())
+          .then(updatedGuess => {
+            console.log('Vote successful:', updatedGuess);
+            cardText.textContent = `Votes: ${updatedGuess.votes}`; // Обновляем количество голосов
+          })
+          .catch(error => console.error('Error:', error));
+    });
+
+          // Append the card body to the card container
+          card.appendChild(cardBody);
+
+          // Append the card to the main container
+          container.appendChild(card);
+        });
+      }
+      catch (e) {
+        console.error(e);
+      }
+
     }
 
     function refresh_votes() {
