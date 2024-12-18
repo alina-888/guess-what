@@ -7,10 +7,13 @@ from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
+
 from game.models import Task
 from guess.models import Guess, Vote
 
 DEBUG = django.conf.settings.DEBUG
+
+
 class GuessView(LoginRequiredMixin, View):
     def get(self, request, code):
         debug = DEBUG
@@ -37,13 +40,17 @@ class GuessView(LoginRequiredMixin, View):
             task.status = Task.TaskStatus.VOTING
             task.save()
 
-
         # assign next guessed task
         task = get_next_task(code)
         task.status = Task.TaskStatus.NOW_GUESS
         task.save()
 
-        return render(request, "guess/guess.html", {"user": request.user, "code": code})
+        return render(
+            request,
+            "guess/guess.html",
+            {"user": request.user, "code": code},
+        )
+
 
 @login_required
 def submit_new_guess(request, code):
@@ -54,21 +61,29 @@ def submit_new_guess(request, code):
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
 
-
             data = json.loads(request.body)  # Parse JSON data
             guess_text = data.get("guess", "").strip()
             if not guess_text:
-                return JsonResponse({"error": "Guess text is required"}, status=400)
+                return JsonResponse(
+                    {"error": "Guess text is required"},
+                    status=400,
+                )
 
-            #TODO: remove debug condition if not needed
-            if not DEBUG and not task.artist1 == request.user and not task.artist2 == request.user:
-                if not Guess.objects.filter(task=task, text=guess_text).exists():
+            # TODO: remove debug condition if not needed
+            if (
+                not DEBUG
+                and not task.artist1 == request.user
+                and not task.artist2 == request.user
+            ):
+                if not Guess.objects.filter(
+                    task=task,
+                    text=guess_text,
+                ).exists():
                     guess = Guess.objects.create(
                         game=task.game,
                         task=task,
                         author=request.user,
                         text=guess_text,
-
                     )
                     guess.save()
             # return guesses
@@ -78,10 +93,12 @@ def submit_new_guess(request, code):
 
     return JsonResponse({"error": "Invalid request method"}, status=405)
 
+
 @login_required
-def get_guesses(request, code,task=None):
+def get_guesses(request, code, task=None):
     if task is None:
         task = Task.get_current_guesses_task(code)
+
     guess_list = (
         Guess.objects.filter(game__code=code)
         .filter(task=task)
@@ -92,7 +109,11 @@ def get_guesses(request, code,task=None):
 
 
 def get_next_task(code):
-    return Task.objects.filter(game__code= code, status=Task.TaskStatus.BEFORE_GUESS).first()
+    return Task.objects.filter(
+        game__code=code,
+        status=Task.TaskStatus.BEFORE_GUESS,
+    ).first()
+
 
 @login_required
 def vote(request, code):
@@ -104,15 +125,24 @@ def vote(request, code):
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
 
-            #TODO: remove debug condition if not needed
+            # TODO: remove debug condition if not needed
             if not DEBUG:
-                if task.artist1 == request.user or task.artist2 == request.user:
-                    return JsonResponse({"error": "Artists cannot vote"}, status=200)
+                if (
+                    task.artist1 == request.user
+                    or task.artist2 == request.user
+                ):
+                    return JsonResponse(
+                        {"error": "Artists cannot vote"},
+                        status=200,
+                    )
 
             data = json.loads(request.body)  # Parse JSON data
             guess_id = str(data.get("guess_id", "")).strip()
             if not guess_id:
-                return JsonResponse({"error": "Guess id is required"}, status=400)
+                return JsonResponse(
+                    {"error": "Guess id is required"},
+                    status=400,
+                )
 
             guess = Guess.objects.filter(task=task, id=guess_id).first()
             if not guess:

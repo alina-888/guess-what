@@ -1,4 +1,6 @@
 import django.conf
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 import django.http
 import django.shortcuts
 import django.views
@@ -7,10 +9,6 @@ import game.models as game_models
 
 
 __all__ = []
-
-from django.contrib.auth.decorators import login_required
-
-from django.contrib.auth.mixins import LoginRequiredMixin
 
 
 class DrawView(LoginRequiredMixin, django.views.generic.TemplateView):
@@ -56,6 +54,7 @@ class DrawView(LoginRequiredMixin, django.views.generic.TemplateView):
                 "data": "ok",
             },
         )
+
 
 @login_required
 def get_task_data(request, code):

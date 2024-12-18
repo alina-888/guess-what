@@ -112,6 +112,7 @@ class Task(models.Model):
         choices=TaskStatus.choices,
         default=TaskStatus.BEFORE_GUESS,
     )
+
     class Meta:
         verbose_name = "Task"
         verbose_name_plural = "Tasks"
@@ -121,5 +122,7 @@ class Task(models.Model):
 
     @staticmethod
     def get_current_guesses_task(code):
-        return Task.objects.filter(game__code=code, status=Task.TaskStatus.NOW_GUESS).first()
-
+        return Task.objects.filter(
+            game__code=code,
+            status=Task.TaskStatus.NOW_GUESS,
+        ).first()

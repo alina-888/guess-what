@@ -160,6 +160,7 @@ class KickPlayerView(View):
         except Game.players.model.DoesNotExist:
             return JsonResponse({"error": "Player not found."}, status=404)
 
+
 @login_required
 def get_lobby_data(request, code):
     game = get_object_or_404(Game, code=code)
