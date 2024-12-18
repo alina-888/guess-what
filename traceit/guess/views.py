@@ -12,7 +12,6 @@ from guess.models import Guess, Vote
 
 DEBUG = django.conf.settings.DEBUG
 class GuessView(LoginRequiredMixin, View):
-    #TODO do not let atrists guess/vote for their own drawings
     def get(self, request, code):
         debug = DEBUG
         task = Task.get_current_guesses_task(code)
