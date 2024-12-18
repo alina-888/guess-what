@@ -169,10 +169,6 @@ class JoinGameView(
         return django.http.HttpResponseForbidden("The lobby is full.")
 
 
-@django.utils.decorators.method_decorator(
-    django.views.decorators.csrf.csrf_exempt,
-    name="dispatch",
-)
 class KickPlayerView(django.views.View):
     def post(self, request, code):
         game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
