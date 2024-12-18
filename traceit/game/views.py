@@ -2,6 +2,7 @@ import json
 import random
 
 import django
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import (
     HttpResponseForbidden,
@@ -22,7 +23,7 @@ import game.words as words
 __all__ = []
 
 
-class GameSettingsView(View):
+class GameSettingsView(LoginRequiredMixin, View):
     def get(self, request):
         form = CreateLobbyForm()
         return render(request, "game/create_lobby.html", {"form": form})
@@ -51,7 +52,7 @@ def is_duplicate_phrase(phrase, phrases):
     return True
 
 
-class GameLobbyView(View):
+class GameLobbyView(LoginRequiredMixin, View):
     def get(self, request, code):
         game = get_object_or_404(Game, code=code)
 
@@ -159,7 +160,7 @@ class KickPlayerView(View):
         except Game.players.model.DoesNotExist:
             return JsonResponse({"error": "Player not found."}, status=404)
 
-
+@login_required
 def get_lobby_data(request, code):
     game = get_object_or_404(Game, code=code)
 

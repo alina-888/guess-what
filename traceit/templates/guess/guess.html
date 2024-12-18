@@ -30,9 +30,20 @@
             {% csrf_token %}
         </form>
     </div>
-
   </div>
 </div>
+
+<!--TODO: remove debug condition if not needed-->
+{% if not debug %}
+{% if task.artist1 == user or task.artist2 == user %}
+<div class="position-fixed top-0 start-0 w-100 h-100 align-items-center"
+     style="background-color: rgba(0, 0, 0, 0.3); z-index: 1050;">
+  <div class="text-white text-start m-4">
+    <h2>Artists cannot guess</h2>
+  </div>
+</div>
+{% endif %}
+{% endif %}
 <script>
     const get_guesses_url = "{% url 'guess:get_guesses' code %}";
     const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";

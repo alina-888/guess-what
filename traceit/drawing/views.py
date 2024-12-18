@@ -8,8 +8,12 @@ import game.models as game_models
 
 __all__ = []
 
+from django.contrib.auth.decorators import login_required
 
-class DrawView(django.views.generic.TemplateView):
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+
+class DrawView(LoginRequiredMixin, django.views.generic.TemplateView):
     template_name = "drawing/drawing.html"
 
     def get(self, request, code):
@@ -53,7 +57,7 @@ class DrawView(django.views.generic.TemplateView):
             },
         )
 
-
+@login_required
 def get_task_data(request, code):
     game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
 

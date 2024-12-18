@@ -1,5 +1,6 @@
 import json
 
+import django.conf
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count
@@ -9,9 +10,11 @@ from django.views import View
 from game.models import Task
 from guess.models import Guess, Vote
 
+DEBUG = django.conf.settings.DEBUG
 class GuessView(LoginRequiredMixin, View):
     #TODO do not let atrists guess/vote for their own drawings
     def get(self, request, code):
+        debug = DEBUG
         task = Task.get_current_guesses_task(code)
         if task is None:
             task = get_next_task(code)
@@ -19,6 +22,8 @@ class GuessView(LoginRequiredMixin, View):
             task.save()
         # TODO check if voting is over timer or everyone voted
         context = {
+            "debug": debug,
+            "user": request.user,
             "code": code,
             "task": task,
         }
@@ -27,17 +32,19 @@ class GuessView(LoginRequiredMixin, View):
 
     def post(self, request, code):
         task = Task.get_current_guesses_task(code)
+
         if task is not None:
             # TODO check if voting is over timer or number of votes
             task.status = Task.TaskStatus.VOTING
             task.save()
+
 
         # assign next guessed task
         task = get_next_task(code)
         task.status = Task.TaskStatus.NOW_GUESS
         task.save()
 
-        return render(request, "guess/guess.html", {"code": code})
+        return render(request, "guess/guess.html", {"user": request.user, "code": code})
 
 @login_required
 def submit_new_guess(request, code):
@@ -47,20 +54,24 @@ def submit_new_guess(request, code):
             task = Task.get_current_guesses_task(code)
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
+
+
             data = json.loads(request.body)  # Parse JSON data
             guess_text = data.get("guess", "").strip()
             if not guess_text:
                 return JsonResponse({"error": "Guess text is required"}, status=400)
 
-            if not Guess.objects.filter(task=task, text=guess_text).exists():
-                guess = Guess.objects.create(
-                    game=task.game,
-                    task=task,
-                    author=request.user,
-                    text=guess_text,
+            #TODO: remove debug condition if not needed
+            if not DEBUG and not task.artist1 == request.user and not task.artist2 == request.user:
+                if not Guess.objects.filter(task=task, text=guess_text).exists():
+                    guess = Guess.objects.create(
+                        game=task.game,
+                        task=task,
+                        author=request.user,
+                        text=guess_text,
 
-                )
-                guess.save()
+                    )
+                    guess.save()
             # return guesses
             return get_guesses(request, code, task)
         except Exception as e:
@@ -80,7 +91,7 @@ def get_guesses(request, code,task=None):
     )
     return JsonResponse(list(guess_list), safe=False)
 
-@login_required
+
 def get_next_task(code):
     return Task.objects.filter(game__code= code, status=Task.TaskStatus.BEFORE_GUESS).first()
 
@@ -94,6 +105,11 @@ def vote(request, code):
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
 
+            #TODO: remove debug condition if not needed
+            if not DEBUG:
+                if task.artist1 == request.user or task.artist2 == request.user:
+                    return JsonResponse({"error": "Artists cannot vote"}, status=200)
+
             data = json.loads(request.body)  # Parse JSON data
             guess_id = str(data.get("guess_id", "")).strip()
             if not guess_id:
@@ -103,7 +119,7 @@ def vote(request, code):
             if not guess:
                 return JsonResponse({"error": "Guess not found"}, status=404)
 
-            if not Vote.objects.filter(voter=request.user).exists():
+            if not Vote.objects.filter(task=task, voter=request.user).exists():
                 vote = Vote.objects.create(
                     game=task.game,
                     task=task,
