@@ -71,9 +71,9 @@ def submit_new_guess(request, code):
 
             # TODO: remove debug condition if not needed
             if (
-                not DEBUG
-                and not task.artist1 == request.user
-                and not task.artist2 == request.user
+                DEBUG
+                or (not task.artist1 == request.user
+                and not task.artist2 == request.user)
             ):
                 if not Guess.objects.filter(
                     task=task,
@@ -148,14 +148,18 @@ def vote(request, code):
             if not guess:
                 return JsonResponse({"error": "Guess not found"}, status=404)
 
-            if not Vote.objects.filter(task=task, voter=request.user).exists():
-                vote = Vote.objects.create(
-                    game=task.game,
-                    task=task,
-                    voter=request.user,
-                    guess=guess,
+            if Vote.objects.filter(task=task, voter=request.user).exists():
+                return JsonResponse(
+                    {"error": "User already voted for this task"},
+                    status=400,
                 )
-                vote.save()
+            vote = Vote.objects.create(
+                game=task.game,
+                task=task,
+                voter=request.user,
+                guess=guess,
+            )
+            vote.save()
 
             # return guesses
             return get_guesses(request, code, task)
