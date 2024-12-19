@@ -77,7 +77,6 @@ class Game(django.db.models.Model):
         return str(self.code)
 
 
-
 class Task(django.db.models.Model):
     class TaskStatus(django.db.models.TextChoices):
         BEFORE_GUESS = "BEFORE", "Before guess"

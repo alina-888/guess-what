@@ -10,107 +10,107 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('game', '0007_task_artist1_finished_task_artist2_finished'),
+        ("game", "0007_task_artist1_finished_task_artist2_finished"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Guess',
+            name="Guess",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'text',
-                    models.CharField(max_length=255, verbose_name='Text'),
+                    "text",
+                    models.CharField(max_length=255, verbose_name="Text"),
                 ),
                 (
-                    'author',
+                    "author",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='Author',
+                        verbose_name="Author",
                     ),
                 ),
                 (
-                    'game',
+                    "game",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='game.game',
-                        verbose_name='Game',
+                        to="game.game",
+                        verbose_name="Game",
                     ),
                 ),
                 (
-                    'task',
+                    "task",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='game.task',
-                        verbose_name='Task',
+                        to="game.task",
+                        verbose_name="Task",
                     ),
                 ),
             ],
             options={
-                'verbose_name': 'Guess',
-                'verbose_name_plural': 'Guesses',
+                "verbose_name": "Guess",
+                "verbose_name_plural": "Guesses",
             },
         ),
         migrations.CreateModel(
-            name='Vote',
+            name="Vote",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'game',
+                    "game",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='game.game',
-                        verbose_name='Game',
+                        to="game.game",
+                        verbose_name="Game",
                     ),
                 ),
                 (
-                    'guess',
+                    "guess",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='votes',
-                        related_query_name='votes',
-                        to='guess.guess',
-                        verbose_name='Guess',
+                        related_name="votes",
+                        related_query_name="votes",
+                        to="guess.guess",
+                        verbose_name="Guess",
                     ),
                 ),
                 (
-                    'task',
+                    "task",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to='game.task',
-                        verbose_name='Task',
+                        to="game.task",
+                        verbose_name="Task",
                     ),
                 ),
                 (
-                    'voter',
+                    "voter",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='Voter',
+                        verbose_name="Voter",
                     ),
                 ),
             ],
             options={
-                'verbose_name': 'Vote',
-                'verbose_name_plural': 'Votes',
+                "verbose_name": "Vote",
+                "verbose_name_plural": "Votes",
             },
         ),
     ]

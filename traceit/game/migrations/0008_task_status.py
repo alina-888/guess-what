@@ -6,23 +6,23 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('game', '0007_task_artist1_finished_task_artist2_finished'),
+        ("game", "0007_task_artist1_finished_task_artist2_finished"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='task',
-            name='status',
+            model_name="task",
+            name="status",
             field=models.CharField(
                 choices=[
-                    ('BEFORE', 'Before guess'),
-                    ('NOW', 'Now guess'),
-                    ('VOTE', 'Voting'),
-                    ('DONE', 'Done'),
+                    ("BEFORE", "Before guess"),
+                    ("NOW", "Now guess"),
+                    ("VOTE", "Voting"),
+                    ("DONE", "Done"),
                 ],
-                default='BEFORE',
+                default="BEFORE",
                 max_length=6,
-                verbose_name='Task status',
+                verbose_name="Task status",
             ),
         ),
     ]

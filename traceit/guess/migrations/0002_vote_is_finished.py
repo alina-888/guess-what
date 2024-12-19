@@ -6,15 +6,15 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('guess', '0001_initial'),
+        ("guess", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='vote',
-            name='is_finished',
+            model_name="vote",
+            name="is_finished",
             field=models.BooleanField(
-                default=False, verbose_name='Is finished'
+                default=False, verbose_name="Is finished"
             ),
         ),
     ]

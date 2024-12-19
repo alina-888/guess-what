@@ -24,6 +24,7 @@ import game.words as words
 
 __all__ = []
 
+
 class ErrorPageView(django.views.generic.TemplateView):
     template_name = "game/error_page.html"
 
@@ -156,7 +157,10 @@ class KickPlayerView(django.views.View):
         game = get_object_or_404(Game, code=code)
 
         if game.host != request.user:
-            return JsonResponse({"error": "You are not a host!"}, status=http.HTTPStatus.FORBIDDEN,)
+            return JsonResponse(
+                {"error": "You are not a host!"},
+                status=http.HTTPStatus.FORBIDDEN,
+            )
 
         data = json.loads(request.body)
         username = data.get("username")
@@ -166,7 +170,10 @@ class KickPlayerView(django.views.View):
             game.players.remove(player)
             return JsonResponse({"message": f"Player {username} kicked."})
         except Game.players.model.DoesNotExist:
-            return JsonResponse({"error": "Player not found."}, status=http.HTTPStatus.NOT_FOUND)
+            return JsonResponse(
+                {"error": "Player not found."},
+                status=http.HTTPStatus.NOT_FOUND,
+            )
 
 
 class OpenLobbiesView(django.views.View):
