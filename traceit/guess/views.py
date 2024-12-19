@@ -27,8 +27,7 @@ class GuessView(LoginRequiredMixin, View):
         if task is None:
             task = get_next_task(code)
             if task is None:
-                #TODO: redirect to game/lobby/<code>
-                return django.shortcuts.redirect("homepage:home")
+                return django.shortcuts.redirect("game:game-play", code=code)
             task.status = Task.TaskStatus.NOW_GUESS
             task.save()
         # TODO check if voting is over timer or everyone voted
@@ -207,6 +206,10 @@ def finish(request, code):
             if new_task is not None:
                 new_task.status = Task.TaskStatus.NOW_GUESS
                 new_task.save()
+            else:
+                game = Game.objects.filter(code=code).first()
+                game.status = Game.GameStatus.VOTE
+                game.save()
 
         return JsonResponse({"data": "ok"}, status=200)
 
