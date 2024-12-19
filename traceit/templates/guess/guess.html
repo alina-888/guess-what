@@ -33,8 +33,14 @@
             {% csrf_token %}
         </form>
     </div>
+
+
+    <div class="container">
+      <button class="my-5 btn btn-primary" id="finish_button" {% if is_finished %} disabled {% endif %}>Done voting</button>
+    </div>
   </div>
 </div>
+
 
 <!--TODO: remove debug condition if not needed-->
 {% if not debug %}
@@ -48,9 +54,12 @@
 {% endif %}
 {% endif %}
 <script>
-    const get_guesses_url = "{% url 'guess:get_guesses' code %}";
+    const get_guesses_url = "{% url 'guess:get_guesses' code %}?task_id={{ task.id }}";
     const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";
     const vote_url = "{% url 'guess:vote' code %}";
+    const finish_url = "{% url 'guess:finish' code %}";
+    const finishButton = document.getElementById('finish_button');
+    const task_id = "{{ task.id }}";
 
     document.addEventListener('DOMContentLoaded', function () {
     const input = document.querySelector('#guess_input');
@@ -68,6 +77,26 @@
               button.classList.add('disabled');
           }
         });
+    });
+
+
+    finishButton.addEventListener("click", () => {
+      fetch(finish_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({})
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.data === "ok") {
+            finishButton.disabled = true;
+            finishButton.classList.add('disabled');
+          }
+        })
+        .catch(error => console.error('Error:', error));
     });
 
     // Функция для отрисовки голосов
@@ -147,6 +176,9 @@
             })
         .then(response => response.json())
         .then(data => {
+            if ('message' in data && data.message === 'refresh page') {
+                location.reload();
+            }
             console.log(data);
             redraw_votes(data);
         })

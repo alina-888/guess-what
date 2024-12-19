@@ -24,8 +24,8 @@ class Guess(models.Model):
 
     def __str__(self):
         return (
-            f"{self.player.username}"
-            f" guessed {self.guess} "
+            f"{self.author.username}"
+            f" guessed {self.text} "
             f"in game {self.game.code}"
         )
 
@@ -50,6 +50,7 @@ class Vote(models.Model):
         verbose_name="Voter",
         on_delete=models.CASCADE,
     )
+    is_finished = models.BooleanField(verbose_name="Is finished", default=False)
     guess = models.ForeignKey(
         Guess,
         verbose_name="Guess",
@@ -60,7 +61,7 @@ class Vote(models.Model):
 
     def __str__(self):
         return (
-            f"{self.player.username}"
+            f"{self.voter.username}"
             f" voted for {self.guess}"
             f" in game {self.game.code}"
         )

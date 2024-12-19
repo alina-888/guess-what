@@ -13,4 +13,5 @@ urlpatterns = [
         name="submit_new_guess",
     ),
     path("vote/<uuid:code>/", views.vote, name="vote"),
+    path("finish/<uuid:code>/", views.finish, name="finish"),
 ]

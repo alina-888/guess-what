@@ -121,7 +121,7 @@ class Task(models.Model):
         return f"Task: {self.noun} - {self.adjective}"
 
     @staticmethod
-    def get_current_guesses_task(code):
+    def get_current_guessed_task(code):
         return Task.objects.filter(
             game__code=code,
             status=Task.TaskStatus.NOW_GUESS,

@@ -8,7 +8,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views import View
 
-from game.models import Task
+from game.models import Game, Task
 from guess.models import Guess, Vote
 
 DEBUG = django.conf.settings.DEBUG
@@ -17,9 +17,18 @@ DEBUG = django.conf.settings.DEBUG
 class GuessView(LoginRequiredMixin, View):
     def get(self, request, code):
         debug = DEBUG
-        task = Task.get_current_guesses_task(code)
+        task = Task.get_current_guessed_task(code)
+        is_finished = bool(Vote.objects.filter(
+            task=task,
+            game__code=code,
+            voter=request.user,
+        ).values_list("is_finished", flat=True).first() or False)
+
         if task is None:
             task = get_next_task(code)
+            if task is None:
+                #TODO: redirect to game/lobby/<code>
+                return django.shortcuts.redirect("homepage:home")
             task.status = Task.TaskStatus.NOW_GUESS
             task.save()
         # TODO check if voting is over timer or everyone voted
@@ -28,28 +37,29 @@ class GuessView(LoginRequiredMixin, View):
             "user": request.user,
             "code": code,
             "task": task,
+            "is_finished": is_finished
         }
 
         return render(request, "guess/guess.html", context)
 
-    def post(self, request, code):
-        task = Task.get_current_guesses_task(code)
-
-        if task is not None:
-            # TODO check if voting is over timer or number of votes
-            task.status = Task.TaskStatus.VOTING
-            task.save()
-
-        # assign next guessed task
-        task = get_next_task(code)
-        task.status = Task.TaskStatus.NOW_GUESS
-        task.save()
-
-        return render(
-            request,
-            "guess/guess.html",
-            {"user": request.user, "code": code},
-        )
+    # def post(self, request, code):
+    #     task = Task.get_current_guessed_task(code)
+    #
+    #     if task is not None:
+    #         # TODO check if voting is over timer or number of votes
+    #         task.status = Task.TaskStatus.VOTING
+    #         task.save()
+    #
+    #     # assign next guessed task
+    #     task = get_next_task(code)
+    #     task.status = Task.TaskStatus.NOW_GUESS
+    #     task.save()
+    #
+    #     return render(
+    #         request,
+    #         "guess/guess.html",
+    #         {"user": request.user, "code": code},
+    #     )
 
 
 @login_required
@@ -57,7 +67,7 @@ def submit_new_guess(request, code):
     # add new guess
     if request.method == "POST":
         try:
-            task = Task.get_current_guesses_task(code)
+            task = Task.get_current_guessed_task(code)
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
 
@@ -96,8 +106,12 @@ def submit_new_guess(request, code):
 
 @login_required
 def get_guesses(request, code, task=None):
-    if task is None:
-        task = Task.get_current_guesses_task(code)
+    #task is None when we call it from fetch request
+    if task is None:# Parse JSON data
+        task_id = request.GET.get('task_id', '').strip()
+        task = Task.get_current_guessed_task(code)
+        if task is None or task_id != str(task.id):
+            return JsonResponse({"message": "refresh page"}, status=200)
 
     guess_list = (
         Guess.objects.filter(game__code=code)
@@ -105,7 +119,9 @@ def get_guesses(request, code, task=None):
         .annotate(number_votes=Count("votes"))
         .values("id", "text", "number_votes")
     )
-    return JsonResponse(list(guess_list), safe=False)
+
+
+    return JsonResponse( list(guess_list), safe=False)
 
 
 def get_next_task(code):
@@ -120,7 +136,7 @@ def vote(request, code):
     # add new vote
     if request.method == "POST":
         try:
-            task = Task.get_current_guesses_task(code)
+            task = Task.get_current_guessed_task(code)
 
             if not task:
                 return JsonResponse({"error": "Task not found"}, status=404)
@@ -153,6 +169,7 @@ def vote(request, code):
                     {"error": "User already voted for this task"},
                     status=400,
                 )
+
             vote = Vote.objects.create(
                 game=task.game,
                 task=task,
@@ -167,3 +184,57 @@ def vote(request, code):
             return JsonResponse({"error": str(e)}, status=500)
 
     return JsonResponse({"error": "Invalid request method"}, status=405)
+
+
+@login_required
+def finish(request, code):
+    task = Task.get_current_guessed_task(code)
+    vote = Vote.objects.filter(
+        game__code=code,
+        task=task,
+        voter=request.user,
+    ).first()
+    if vote:
+        vote.is_finished = True
+        vote.save()
+
+
+        everyone_voted = check_voting_status(request.user, code, task)
+        if everyone_voted:
+            task.status = Task.TaskStatus.VOTING
+            task.save()
+            new_task = get_next_task(code)
+            if new_task is not None:
+                new_task.status = Task.TaskStatus.NOW_GUESS
+                new_task.save()
+
+        return JsonResponse({"data": "ok"}, status=200)
+
+    return JsonResponse({"error": "Vote not found"}, status=404)
+
+def check_voting_status(user, code, task):
+    players_count = Game.objects.filter(code=code).first().players.count()
+    if DEBUG:
+        votes_list = (
+            Vote.objects.filter(
+                game__code=code,
+                task=task,
+                is_finished=True,
+            ).count()
+        )
+    else:
+        players_count -= 2
+        votes_list = (
+            Vote.objects.filter(
+                game__code=code,
+                task=task,
+                is_finished=True,
+            )
+            .exclude(voter=task.artist1)
+            .exclude(voter=task.artist2)
+        ).count()
+
+    everyone_voted = False
+    if votes_list == players_count:
+        everyone_voted = True
+    return everyone_voted
