@@ -16,129 +16,129 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Lobby',
+            name="Lobby",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'code',
+                    "code",
                     models.UUIDField(
                         default=uuid.uuid4,
                         editable=False,
                         unique=True,
-                        verbose_name='uuid',
+                        verbose_name="uuid",
                     ),
                 ),
                 (
-                    'created_on',
+                    "created_on",
                     models.DateTimeField(
-                        auto_now_add=True, verbose_name='creation date'
+                        auto_now_add=True, verbose_name="creation date"
                     ),
                 ),
                 (
-                    'player_count',
+                    "player_count",
                     models.PositiveIntegerField(
-                        default=2, verbose_name='player count'
+                        default=2, verbose_name="player count"
                     ),
                 ),
                 (
-                    'round_time',
+                    "round_time",
                     models.PositiveIntegerField(
-                        default=60, verbose_name='drawing time'
+                        default=60, verbose_name="drawing time"
                     ),
                 ),
                 (
-                    'status',
+                    "status",
                     models.CharField(
                         choices=[
-                            ('not_started', 'Not started'),
-                            ('in_progress', 'In progress'),
-                            ('done', 'Done'),
+                            ("not_started", "Not started"),
+                            ("in_progress", "In progress"),
+                            ("done", "Done"),
                         ],
-                        default='not_started',
+                        default="not_started",
                         max_length=15,
-                        verbose_name='game status',
+                        verbose_name="game status",
                     ),
                 ),
                 (
-                    'host',
+                    "host",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='hosted_lobbie',
+                        related_name="hosted_lobbie",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='host',
+                        verbose_name="host",
                     ),
                 ),
             ],
         ),
         migrations.CreateModel(
-            name='Game',
+            name="Game",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'code',
+                    "code",
                     models.UUIDField(
                         default=uuid.uuid4,
                         editable=False,
                         unique=True,
-                        verbose_name='uuid',
+                        verbose_name="uuid",
                     ),
                 ),
                 (
-                    'round_time',
+                    "round_time",
                     models.IntegerField(
-                        default=60, verbose_name='drawing time'
+                        default=60, verbose_name="drawing time"
                     ),
                 ),
                 (
-                    'status',
+                    "status",
                     models.CharField(
                         choices=[
-                            ('not_started', 'Not started'),
-                            ('in_progress', 'In progress'),
-                            ('done', 'Done'),
+                            ("not_started", "Not started"),
+                            ("in_progress", "In progress"),
+                            ("done", "Done"),
                         ],
-                        default='not_started',
+                        default="not_started",
                         max_length=15,
-                        verbose_name='game status',
+                        verbose_name="game status",
                     ),
                 ),
                 (
-                    'host',
+                    "host",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        related_name='hosted_games',
+                        related_name="hosted_games",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='host',
+                        verbose_name="host",
                     ),
                 ),
                 (
-                    'players',
+                    "players",
                     models.ManyToManyField(
-                        related_name='games_joined',
+                        related_name="games_joined",
                         to=settings.AUTH_USER_MODEL,
-                        verbose_name='players',
+                        verbose_name="players",
                     ),
                 ),
             ],
             options={
-                'verbose_name': 'game',
-                'verbose_name_plural': 'games',
+                "verbose_name": "game",
+                "verbose_name_plural": "games",
             },
         ),
     ]

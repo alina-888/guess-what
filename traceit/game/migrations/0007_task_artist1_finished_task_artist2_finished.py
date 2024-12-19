@@ -6,18 +6,18 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('game', '0006_alter_game_options_alter_task_options_and_more'),
+        ("game", "0006_alter_game_options_alter_task_options_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='task',
-            name='artist1_finished',
+            model_name="task",
+            name="artist1_finished",
             field=models.BooleanField(default=False),
         ),
         migrations.AddField(
-            model_name='task',
-            name='artist2_finished',
+            model_name="task",
+            name="artist2_finished",
             field=models.BooleanField(default=False),
         ),
     ]

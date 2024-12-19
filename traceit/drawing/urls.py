@@ -12,7 +12,7 @@ urlpatterns = [
     ),
     django.urls.path(
         "get_task_data/<uuid:code>/",
-        drawing.views.get_task_data,
+        drawing.views.GetTaskDataView.as_view(),
         name="get-task-data",
     ),
 ]

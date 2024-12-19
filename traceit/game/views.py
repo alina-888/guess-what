@@ -1,3 +1,5 @@
+import datetime
+import http
 import json
 import random
 
@@ -22,6 +24,9 @@ import game.words as words
 
 __all__ = []
 
+class ErrorPageView(django.views.generic.TemplateView):
+    template_name = "game/error_page.html"
+
 
 class GameSettingsView(LoginRequiredMixin, View):
     def get(self, request):
@@ -30,13 +35,17 @@ class GameSettingsView(LoginRequiredMixin, View):
 
     def post(self, request):
         form = CreateLobbyForm(request.POST)
+        is_public = request.POST.get("is_public") == "on"
         if form.is_valid():
             game = Game.objects.create(
                 host=request.user,
                 round_time=form.cleaned_data["round_time"],
                 player_count=form.cleaned_data["player_count"],
+                is_public=is_public,
             )
-            return HttpResponseRedirect(f"/game/lobby/{game.code}/")
+            return django.http.HttpResponseRedirect(
+                f"/game/lobby/{game.code}/",
+            )
 
         return render(request, "game/create_lobby.html", {"form": form})
 
@@ -142,13 +151,12 @@ class JoinGameView(LoginRequiredMixin, View):
         return django.http.HttpResponseForbidden("The lobby is full.")
 
 
-@method_decorator(csrf_exempt, name="dispatch")
-class KickPlayerView(View):
+class KickPlayerView(django.views.View):
     def post(self, request, code):
         game = get_object_or_404(Game, code=code)
 
         if game.host != request.user:
-            return JsonResponse({"error": "You are not a host!"}, status=403)
+            return JsonResponse({"error": "You are not a host!"}, status=http.HTTPStatus.FORBIDDEN,)
 
         data = json.loads(request.body)
         username = data.get("username")
@@ -158,12 +166,50 @@ class KickPlayerView(View):
             game.players.remove(player)
             return JsonResponse({"message": f"Player {username} kicked."})
         except Game.players.model.DoesNotExist:
-            return JsonResponse({"error": "Player not found."}, status=404)
+            return JsonResponse({"error": "Player not found."}, status=http.HTTPStatus.NOT_FOUND)
+
+
+class OpenLobbiesView(django.views.View):
+    def get(self, request):
+        games = Game.objects.filter(
+            is_public=True,
+            status="NS",
+            created_on__gte=django.utils.timezone.now()
+            - datetime.timedelta(minutes=5),
+        )
+        return django.shortcuts.render(
+            request,
+            "game/open_lobbies.html",
+            {"games": games},
+        )
 
 
 @login_required
 def get_lobby_data(request, code):
     game = get_object_or_404(Game, code=code)
+
+    if (
+        game.players.count() == 1
+        and django.utils.timezone.now() - game.created_on
+        > django.utils.timezone.timedelta(minutes=10)
+    ):
+        return django.http.JsonResponse(
+            {
+                "error": "No one joined the lobby for 10 minutes.",
+            },
+            status=http.HTTPStatus.BAD_REQUEST,
+        )
+
+    if (
+        django.utils.timezone.now() - game.created_on
+        > django.utils.timezone.timedelta(minutes=20)
+    ):
+        return django.http.JsonResponse(
+            {
+                "error": "The host did not start the game for 20 minutes.",
+            },
+            status=http.HTTPStatus.BAD_REQUEST,
+        )
 
     players_data = list(game.players.values("username"))
 

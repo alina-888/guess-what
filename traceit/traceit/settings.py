@@ -29,6 +29,7 @@ DEFAULT_USER_IS_ACTIVE = (
 )
 
 INSTALLED_APPS = [
+    "results.apps.ResultsConfig",
     "about.apps.AboutConfig",
     "drawing.apps.DrawingConfig",
     "game.apps.GameConfig",

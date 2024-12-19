@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Game history{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center container mt-3">
+    {% for item in game_data %}
+        <div class="col-md-6 col-sm-12 col-12 col-lg-4">
+            <div class="card text-white bg-primary mb-3" style="max-width: 18rem;">
+                <div class="card-header">
+                    <marquee behavior="scroll" direction="left">
+                        {% for task in item.tasks %}
+                            | {{ task.adjective }} | {{ task.noun }} |
+                        {% endfor %}
+                    </marquee>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ item.game.host.username }}'s game</h5>
+                    <p class="card-text"><a class="btn btn-info text-white" href="{% url 'homepage:game-detail' item.game.code %}">View</a></p>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>There are no games with published tasks</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

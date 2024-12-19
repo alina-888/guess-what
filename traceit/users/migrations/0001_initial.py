@@ -11,55 +11,55 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
+        ("auth", "0012_alter_user_first_name_max_length"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='ProxyUser',
+            name="ProxyUser",
             fields=[],
             options={
-                'verbose_name': 'user',
-                'verbose_name_plural': 'users',
-                'abstract': False,
-                'proxy': True,
-                'indexes': [],
-                'constraints': [],
+                "verbose_name": "user",
+                "verbose_name_plural": "users",
+                "abstract": False,
+                "proxy": True,
+                "indexes": [],
+                "constraints": [],
             },
-            bases=('auth.user',),
+            bases=("auth.user",),
             managers=[
-                ('objects', users.models.UserManager()),
+                ("objects", users.models.UserManager()),
             ],
         ),
         migrations.CreateModel(
-            name='Profile',
+            name="Profile",
             fields=[
                 (
-                    'id',
+                    "id",
                     models.BigAutoField(
                         auto_created=True,
                         primary_key=True,
                         serialize=False,
-                        verbose_name='ID',
+                        verbose_name="ID",
                     ),
                 ),
                 (
-                    'image',
+                    "image",
                     models.ImageField(
                         blank=True,
                         null=True,
                         upload_to=users.models.Profile.get_avatar_path,
-                        verbose_name='аватарка',
+                        verbose_name="аватарка",
                     ),
                 ),
-                ('attempts_count', models.PositiveIntegerField(default=0)),
+                ("attempts_count", models.PositiveIntegerField(default=0)),
                 (
-                    'activation_sent_at',
+                    "activation_sent_at",
                     models.DateTimeField(blank=True, null=True),
                 ),
                 (
-                    'user',
+                    "user",
                     models.OneToOneField(
                         on_delete=django.db.models.deletion.CASCADE,
                         to=settings.AUTH_USER_MODEL,
@@ -67,8 +67,8 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                'verbose_name': 'дополнительное поле',
-                'verbose_name_plural': 'дополнительные поля',
+                "verbose_name": "дополнительное поле",
+                "verbose_name_plural": "дополнительные поля",
             },
         ),
     ]

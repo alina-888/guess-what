@@ -8,34 +8,34 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('game', '0001_initial'),
+        ("game", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='game',
-            name='created_on',
+            model_name="game",
+            name="created_on",
             field=models.DateTimeField(
-                auto_now_add=True, null=True, verbose_name='creation date'
+                auto_now_add=True, null=True, verbose_name="creation date"
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='players',
+            model_name="game",
+            name="players",
             field=models.ManyToManyField(
-                related_name='joined_games',
+                related_name="joined_games",
                 to=settings.AUTH_USER_MODEL,
-                verbose_name='players',
+                verbose_name="players",
             ),
         ),
         migrations.AlterField(
-            model_name='game',
-            name='round_time',
+            model_name="game",
+            name="round_time",
             field=models.IntegerField(
-                default=60, verbose_name='time of the game'
+                default=60, verbose_name="time of the game"
             ),
         ),
         migrations.DeleteModel(
-            name='Lobby',
+            name="Lobby",
         ),
     ]

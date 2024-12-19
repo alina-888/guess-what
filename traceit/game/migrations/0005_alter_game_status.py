@@ -6,25 +6,25 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('game', '0004_alter_game_status_task'),
+        ("game", "0004_alter_game_status_task"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='game',
-            name='status',
+            model_name="game",
+            name="status",
             field=models.CharField(
                 choices=[
-                    ("('NS', 'Not started')", 'Not Started'),
-                    ("('D1', 'Drawing 1')", 'Drawing1'),
-                    ("('D2', 'Drawing 2')", 'Drawing2'),
-                    ("('GS', 'Guessing')", 'Guess'),
-                    ("('VT', 'Voting')", 'Vote'),
-                    ("('DN', 'Done')", 'Done'),
+                    ("('NS', 'Not started')", "Not Started"),
+                    ("('D1', 'Drawing 1')", "Drawing1"),
+                    ("('D2', 'Drawing 2')", "Drawing2"),
+                    ("('GS', 'Guessing')", "Guess"),
+                    ("('VT', 'Voting')", "Vote"),
+                    ("('DN', 'Done')", "Done"),
                 ],
-                default='not_started',
+                default="not_started",
                 max_length=25,
-                verbose_name='game status',
+                verbose_name="game status",
             ),
         ),
     ]

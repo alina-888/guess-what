@@ -6,15 +6,15 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('game', '0002_game_created_on_alter_game_players_and_more'),
+        ("game", "0002_game_created_on_alter_game_players_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='game',
-            name='player_count',
+            model_name="game",
+            name="player_count",
             field=models.PositiveIntegerField(
-                default=2, verbose_name='player count'
+                default=2, verbose_name="player count"
             ),
         ),
     ]

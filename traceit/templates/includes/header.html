@@ -20,6 +20,10 @@
         <a class="nav-link {% if request.path == '/about/' %}disabled{% endif %}"
           href="{% if request.path != '/about/' %}{% url 'about:description' %}{% endif %}">About</a>
       </li>
+      <li class="nav-item {% if request.path == '/past_games/' %}active{% endif %}">
+        <a class="nav-link {% if request.path == '/past_games/' %}disabled{% endif %}"
+          href="{% if request.path != '/past_games/' %}{% url 'homepage:past-games' %}{% endif %}">Past Games</a>
+      </li>
 
       {% if user.is_authenticated %}
       <li class="nav-item dropdown">
