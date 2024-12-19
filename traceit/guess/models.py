@@ -50,7 +50,10 @@ class Vote(models.Model):
         verbose_name="Voter",
         on_delete=models.CASCADE,
     )
-    is_finished = models.BooleanField(verbose_name="Is finished", default=False)
+    is_finished = models.BooleanField(
+        verbose_name="Is finished",
+        default=False,
+    )
     guess = models.ForeignKey(
         Guess,
         verbose_name="Guess",

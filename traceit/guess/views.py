@@ -18,25 +18,32 @@ class GuessView(LoginRequiredMixin, View):
     def get(self, request, code):
         debug = DEBUG
         task = Task.get_current_guessed_task(code)
-        is_finished = bool(Vote.objects.filter(
-            task=task,
-            game__code=code,
-            voter=request.user,
-        ).values_list("is_finished", flat=True).first() or False)
+        is_finished = bool(
+            Vote.objects.filter(
+                task=task,
+                game__code=code,
+                voter=request.user,
+            )
+            .values_list("is_finished", flat=True)
+            .first()
+            or False,
+        )
 
         if task is None:
             task = get_next_task(code)
             if task is None:
                 return django.shortcuts.redirect("game:game-play", code=code)
+
             task.status = Task.TaskStatus.NOW_GUESS
             task.save()
+
         # TODO check if voting is over timer or everyone voted
         context = {
             "debug": debug,
             "user": request.user,
             "code": code,
             "task": task,
-            "is_finished": is_finished
+            "is_finished": is_finished,
         }
 
         return render(request, "guess/guess.html", context)
@@ -79,10 +86,9 @@ def submit_new_guess(request, code):
                 )
 
             # TODO: remove debug condition if not needed
-            if (
-                DEBUG
-                or (not task.artist1 == request.user
-                and not task.artist2 == request.user)
+            if DEBUG or (
+                not task.artist1 == request.user
+                and not task.artist2 == request.user
             ):
                 if not Guess.objects.filter(
                     task=task,
@@ -105,9 +111,9 @@ def submit_new_guess(request, code):
 
 @login_required
 def get_guesses(request, code, task=None):
-    #task is None when we call it from fetch request
-    if task is None:# Parse JSON data
-        task_id = request.GET.get('task_id', '').strip()
+    # task is None when we call it from fetch request
+    if task is None:  # Parse JSON data
+        task_id = request.GET.get("task_id", "").strip()
         task = Task.get_current_guessed_task(code)
         if task is None or task_id != str(task.id):
             return JsonResponse({"message": "refresh page"}, status=200)
@@ -119,8 +125,7 @@ def get_guesses(request, code, task=None):
         .values("id", "text", "number_votes")
     )
 
-
-    return JsonResponse( list(guess_list), safe=False)
+    return JsonResponse(list(guess_list), safe=False)
 
 
 def get_next_task(code):
@@ -197,7 +202,6 @@ def finish(request, code):
         vote.is_finished = True
         vote.save()
 
-
         everyone_voted = check_voting_status(request.user, code, task)
         if everyone_voted:
             task.status = Task.TaskStatus.VOTING
@@ -215,16 +219,15 @@ def finish(request, code):
 
     return JsonResponse({"error": "Vote not found"}, status=404)
 
+
 def check_voting_status(user, code, task):
     players_count = Game.objects.filter(code=code).first().players.count()
     if DEBUG:
-        votes_list = (
-            Vote.objects.filter(
-                game__code=code,
-                task=task,
-                is_finished=True,
-            ).count()
-        )
+        votes_list = Vote.objects.filter(
+            game__code=code,
+            task=task,
+            is_finished=True,
+        ).count()
     else:
         players_count -= 2
         votes_list = (
@@ -240,4 +243,5 @@ def check_voting_status(user, code, task):
     everyone_voted = False
     if votes_list == players_count:
         everyone_voted = True
+
     return everyone_voted

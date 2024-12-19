@@ -5,4 +5,4 @@ max-line-length = 79
 application-import-names = about, drawing, game, guess, homepage, users
 exclude = venv */migrations/ manage.py
 max-expression-complexity=10
-ignore = I801, W503
+ignore = I801, W503, R504
