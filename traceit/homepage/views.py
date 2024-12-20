@@ -3,6 +3,8 @@ import django.shortcuts
 import django.views
 import django.views.decorators.http
 
+import game.models as game_models
+
 __all__ = []
 
 
@@ -11,6 +13,30 @@ class HomeView(django.views.View):
         return django.shortcuts.render(request, "homepage/main.html")
 
 
-class CreateLobbyView(django.views.View):
+class GalleryDetailView(django.views.View):
+    def get(self, request, code):
+        game = django.shortcuts.get_object_or_404(game_models.Game, code=code)
+        tasks = game.tasks.all()
+        return django.shortcuts.render(
+            request,
+            "homepage/task_detail.html",
+            {"game": game, "tasks": tasks, "players": game.players.all()},
+        )
+
+
+class GalleryView(django.views.View):
     def get(self, request):
-        return django.shortcuts.render(request, "homepage/create_lobby.html")
+        games = game_models.Game.objects.filter(
+            tasks__is_published=True,
+        ).distinct()
+
+        game_data = [
+            {"game": game, "tasks": game.tasks.filter(is_published=True)}
+            for game in games
+        ]
+
+        return django.shortcuts.render(
+            request,
+            "homepage/past_games.html",
+            {"game_data": game_data},
+        )

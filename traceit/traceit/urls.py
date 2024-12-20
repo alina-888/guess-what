@@ -13,7 +13,10 @@ urlpatterns = [
     django.urls.path("admin/", django.contrib.admin.site.urls),
     django.urls.path("auth/", django.urls.include(users.urls)),
     django.urls.path("auth/", django.urls.include(django.contrib.auth.urls)),
+    django.urls.path("drawing/", django.urls.include("drawing.urls")),
     django.urls.path("game/", django.urls.include("game.urls")),
+    django.urls.path("guess/", django.urls.include("guess.urls")),
+    django.urls.path("results/", django.urls.include("results.urls")),
 ]
 
 if django.conf.settings.DEBUG:

@@ -1,0 +1,15 @@
+<div class="card spoiler-card" style="width: 18rem; margin-bottom: 5px; overflow: hidden;">
+  <div class="spoiler-overlay"></div>
+  <img src="{{ task.drawing2.url }}" class="card-img-top" alt="{{ task.adjective }} {{ task.noun }}">
+  <div class="card-body">
+    <h5 class="card-title">{{ task.adjective }} {{ task.noun }}</h5>
+    <p class="card-text">
+      {% for guess in guesses %}
+        {% if task.id == guess.task.id %}
+        Players thought that it is <strong>{{ guess.text }}</strong>
+        {% endif %}
+      {% endfor %}
+    </p>
+    <a href="{{ task.drawing2.url }}" class="btn btn-primary" download>Download this masterpiece</a>
+  </div>
+</div>

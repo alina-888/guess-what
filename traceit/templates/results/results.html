@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Results{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center container">
+  <h1 class="text-center" style="color: #495057;">Results!</h1>
+    {% for task in tasks %}
+        <div class="col-md-6 col-sm-12 col-12 col-lg-4">
+            {% include "includes/result_task_card.html" %}
+        </div>
+    {% endfor %}
+</div>
+
+{% if user.username == game.host.username %}
+
+<form method="POST" action="{% url 'results:results' game.code %}">
+  {% csrf_token %}
+  <button
+    type="submit"
+    class="btn btn-primary btn-lg text"
+    id="startbtn"
+    style="margin-top: 10px"
+  >
+    Publish your drawings!
+  </button>
+</form>
+</div>
+{% endif %}
+<link rel="stylesheet" href="{% static "css/spoiler.css" %}">
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      const spoilerCards = document.querySelectorAll(".spoiler-card");
+    
+      spoilerCards.forEach(card => {
+        const overlay = card.querySelector(".spoiler-overlay");
+        overlay.addEventListener("click", () => {
+          overlay.classList.add("hidden");
+        });
+      });
+    });
+    
+</script>
+
+{% endblock %}

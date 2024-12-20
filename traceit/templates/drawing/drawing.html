@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Drawing{% endblock%}
+{% block content %}
+{% csrf_token %}
+<link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
+
+<!--TODO Make proudction task card-->
+<!--TODO show  debug if DEBUG-->
+<div class="container mt-5 d-flex justify-content-center">
+      <div class="card shadow-sm" style="width: 18rem;">
+          <div class="card-body">
+              <h5 class="card-title text-primary fw-bold">Task</h5>
+              {% if game.status == 'D1' %}
+                  <p class="card-text text-muted">Draw {{ task.noun }}</p>
+              {% elif game.status == 'D2' %}
+                  <p class="card-text text-muted">Make it {{ task.adjective }}</p>
+              {% endif %}
+          </div>
+      </div>
+  </div>
+  {% if request.user.is_staff and request.user.is_superuser %}
+    <p class="text-muted">
+      task debug
+      artist1: {{ task.artist1.username }}
+      artist2: {{ task.artist2.username }}
+      noun: {{ task.noun }}
+      adjective: {{ task.adjective }}
+      STATUS {{ game.status }}
+    </p>
+  {% endif %}
+<div class="d-flex justify-content-center">
+    <h5 id="timer">Time remaining: {{ game.round_time }} seconds</h5></div>
+<div class="controls text-center">
+  <label for="color">Color:</label>
+  <input type="color" id="color" value="#000000" />
+  <label for="size">Brush size:</label>
+  <input type="range" id="size" value="5" min="1" max="150" />
+  <button id="eraser" class="ignore-warning btn btn-outline-danger text-black">Eraser</button>
+  <button id="save" class="ignore-warning btn btn-primary">Save</button>
+  {% if request.user.is_staff and request.user.is_superuser %}
+  <input type="file" id="load" accept="image/*" />
+  {% endif %}
+</div>
+<div class="d-flex justify-content-center">
+    <canvas id="canvas" width="800" height="600" ></canvas>
+</div>
+<!--TODO forbid drawing if status not D's-->
+<script>
+  // Timer in localstorage
+  const gameStatus = "{{ game.status }}";
+  const gameId = "{{ game.id }}";
+  document.addEventListener("DOMContentLoaded", () => {
+    const timerElement = document.getElementById("timer");
+    const saveButton = document.getElementById("save");
+    const gameId = "{{ game.id }}";
+    const roundTime = {{ game.round_time }};
+    const storageKey = `timer_${gameId}`;
+
+    let endTime;
+
+    const savedEndTime = localStorage.getItem(storageKey);
+
+    if (savedEndTime) {
+        endTime = parseInt(savedEndTime, 10);
+    } else {
+        endTime = Math.floor(Date.now() / 1000) + roundTime;
+        localStorage.setItem(storageKey, endTime);
+    }
+
+    const updateTimer = () => {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const remainingTime = endTime - currentTime;
+
+        if (remainingTime <= 0) {
+            timerElement.textContent = "Time out!";
+            saveDrawing();
+        } else {
+            timerElement.textContent = `Time remaining: ${remainingTime} seconds`;
+        }
+    };
+
+    const saveDrawing = () => {
+        saveButton.click();
+        clearTimer();
+    };
+
+    const clearTimer = () => {
+        clearInterval(timerInterval);
+        localStorage.removeItem(storageKey);
+        timerElement.textContent = "Drawing saved!";
+    };
+
+    saveButton.addEventListener("click", clearTimer);
+
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+});
+
+
+
+  {% if game.status == 'D2' %}
+    const drawing1_url = "{{ task.drawing1.url }}";
+  {% endif %}
+</script>
+<script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>
+
+<script src="{% static 'js/are_you_shure.js' %}"></script>
+{% endblock %}

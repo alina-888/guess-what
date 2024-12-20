@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Guess{% endblock %}
+{% block content %}
+<h1>Guess</h1>
+<div class="row">
+  <div class="container col-6">
+    <img src="{{ task.drawing2.url }}" alt="task image" class="img-fluid">
+  </div>
+  <div class="col-6">
+    <div id="timer" class="text-center my-3">
+    {% if not is_finished %}
+      <h3 id="timer-text">Time left: {{ game.round_time }} seconds</h3>
+    {% else %}
+    <h3>Waiting for other players</h3>
+    {% endif %}
+    </div>
+    
+    <div id="guesses" class="container">
+      <p>What's on the picture?</p>
+
+      {% for guess in guesses %}
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">{{ guess.text }}</h5>
+          <p class="card-text">{{ guess.votes }}</p>
+          <button>Vote</button>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <div class="container" id="guess-form">
+        <form method="POST" id="new_guess" class="input-group">
+            <input type="text" name="guess" placeholder="Enter your guess" id="guess_input" class="input-group-text">
+            <input type="submit" value="Guess" class="button btn btn-primary rounded disabled ignore-warning" id="guess_button" disabled>
+            {% csrf_token %}
+        </form>
+    </div>
+
+
+    <div class="container">
+      <button class="my-5 btn btn-primary ignore-warning" id="finish_button" {% if is_finished %} disabled {% endif %}>Done voting</button>
+    </div>
+  </div>
+</div>
+
+
+<!--TODO: remove debug condition if not needed-->
+{% if not debug %}
+{% if task.artist1 == user or task.artist2 == user %}
+<div class="position-fixed top-0 start-0 w-100 h-100 align-items-center"
+     style="background-color: rgba(0, 0, 0, 0.3); z-index: 1050;">
+  <div class="text-white text-start m-4">
+    <h2>Artists cannot guess</h2>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+<script>
+    const get_guesses_url = "{% url 'guess:get_guesses' code %}?task_id={{ task.id }}";
+    const sumbit_new_guess_url = "{% url 'guess:submit_new_guess' code %}";
+    const vote_url = "{% url 'guess:vote' code %}";
+    const finish_url = "{% url 'guess:finish' code %}";
+    const finishButton = document.getElementById('finish_button');
+    const task_id = "{{ task.id }}";
+    const timerElement = document.getElementById('timer-text');
+
+    document.addEventListener('DOMContentLoaded', function () {
+    const input = document.querySelector('#guess_input');
+    const button = document.querySelector('#guess_button');
+
+    //Деактивировать кнопку отправки если поле пустое
+    input.addEventListener('input', function () {
+          // Если поле не пустое, активируем кнопку
+          if (input.value.trim().length > 0) {
+              button.disabled = false;
+              button.classList.remove('disabled');
+          } else {
+              // Если поле пустое, деактивируем кнопку
+              button.disabled = true;
+              button.classList.add('disabled');
+          }
+        });
+    });
+
+
+    finishButton.addEventListener("click", () => {
+      fetch(finish_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({})
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.data === "ok") {
+            finishButton.disabled = true;
+            finishButton.classList.add('disabled')
+            timerElement.textContent = "Waiting for other players";
+          }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    // Функция для отрисовки голосов
+    function redraw_votes(data) {
+      const container = document.querySelector('#guesses.container');
+      container.innerHTML = '';
+      try {
+         data.forEach((guess,index) => {
+          // Create the card container
+          const card = document.createElement('div');
+          card.className = 'card'; // Apply the card class
+          card.style.marginBottom = '10px'; // Add spacing between cards
+
+          // Create the card body
+          const cardBody = document.createElement('div');
+          cardBody.className = 'card-body row'; // Apply the card-body class
+
+          // Create and append the card title (guess text)
+          const cardTitle = document.createElement('h5');
+          cardTitle.className = 'card-title col-6'; // Apply the card-title class
+          cardTitle.textContent = guess.text; // Set the guess text
+          cardBody.appendChild(cardTitle);
+
+          // Create and append the card text (number of votes)
+          const cardText = document.createElement('p');
+          cardText.className = 'card-text col-4'; // Apply the card-text class
+          cardText.textContent = `Votes: ${guess.number_votes}`; // Set the vote count
+          cardBody.appendChild(cardText);
+
+          // Create and append the vote button
+          const voteButton = document.createElement('button');
+          voteButton.className = 'btn col-2'; // Apply Bootstrap button clas
+          voteButton.innerHTML = '<img src="{% static "img/hand-thumbs-up.svg" %}" alt="Hands up" width="32" height="32">';
+          cardBody.appendChild(voteButton);
+
+          function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+          }
+
+          voteButton.addEventListener('click', function () {
+          fetch(vote_url, { // URL для голосования
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken(), // Получаем CSRF-токен
+            },
+              body: JSON.stringify({ guess_id: guess.id }) // Отправляем ID догадки
+          })
+          .then(response => response.json())
+          .then(updatedGuess => {
+            console.log('Vote successful:', updatedGuess);
+              let numVotes = updatedGuess[index].number_votes;
+              cardText.textContent = `Votes: ${numVotes}`; // Обновляем количество голосов
+          })
+          .catch(error => console.error('Error:', error));
+    });
+
+          // Append the card body to the card container
+          card.appendChild(cardBody);
+
+          // Append the card to the main container
+          container.appendChild(card);
+        });
+      }
+      catch (e) {
+        console.error(e);
+      }
+
+    }
+
+    function refresh_votes() {
+        fetch(get_guesses_url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            })
+        .then(response => response.json())
+        .then(data => {
+            if ('message' in data && data.message === 'refresh page') {
+                location.reload();
+            }
+            console.log(data);
+            redraw_votes(data);
+        })
+        .catch(error => console.error('Error:', error))
+            .finally(() => {
+                setTimeout(refresh_votes, 2000); // Schedule the next fetch
+            });
+    };
+// Start fetching
+refresh_votes();
+
+
+
+  window.onload = function () {
+    const form = document.querySelector('form');
+    const button = document.querySelector('button');
+    const input = document.querySelector('#new_guess input');
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const guess = input.value;
+      console.log(guess);
+
+
+      fetch(sumbit_new_guess_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ guess: guess })
+      })
+        .then(response => response.json())
+        .then(data => {
+          console.log(data);
+          redraw_votes(data);
+          input.value = '';
+        })
+        .catch(error => console.error('Error:', error));
+    });
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+     // Таймер на странице
+    const finishButton = document.getElementById('finish_button');
+    const roundTime = parseInt("{{ game.round_time }}", 10); // Время на голосование в секундах
+    const storageKey = `guess_timer_${task_id}`;
+    let endTime;
+
+    // Проверяем, есть ли сохраненное время окончания
+    const savedEndTime = localStorage.getItem(storageKey);
+    if (savedEndTime) {
+        endTime = parseInt(savedEndTime, 10);
+    } else {
+        endTime = Math.floor(Date.now() / 1000) + roundTime;
+        localStorage.setItem(storageKey, endTime);
+    }
+
+    // Обновление таймера
+    const updateTimer = () => {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const remainingTime = endTime - currentTime;
+
+        if (remainingTime <= 0) {
+            finishVoting(); // Завершаем голосование
+            clearInterval(timerInterval);
+        } else {
+            timerElement.textContent = `Time left: ${remainingTime} seconds`; // Обновляем отображение таймера
+        }
+    };
+
+    // Завершение голосования
+    const finishVoting = () => {
+        fetch(finish_url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.data === "ok") {
+                finishButton.disabled = true;
+                finishButton.classList.add('disabled');
+                localStorage.removeItem(storageKey); // Очищаем таймер из локального хранилища
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    };
+
+    // Запускаем таймер
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // Если пользователь вручную завершает голосование
+    finishButton.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        localStorage.removeItem(storageKey);
+    });
+});
+
+</script>
+<script src="{% static 'js/are_you_shure.js' %}"></script>
+{% endblock %}

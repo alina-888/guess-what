@@ -10,13 +10,19 @@
         <a class="nav-link {% if request.path == '/' %}disabled{% endif %}"
           href="{% if request.path != '/' %}{% url 'homepage:home' %}{% endif %}">Home</a>
       </li>
-      <li class="nav-item {% if request.path == '/create_lobby/' %}active{% endif %}">
-        <a class="nav-link {% if request.path == '/create_lobby/' %}disabled{% endif %}"
-          href="{% if request.path != '/create_lobby/' %}{% url 'homepage:create-lobby' %}{% endif %}">Create lobby</a>
+      {% if user.is_authenticated %}
+      <li class="nav-item {% if request.path == '/game/create_lobby/' %}active{% endif %}">
+        <a class="nav-link {% if request.path == '/game/create_lobby/' %}disabled{% endif %}"
+          href="{% if request.path != '/game/create_lobby/' %}{% url 'game:create-lobby' %}{% endif %}">Create lobby</a>
       </li>
+      {% endif %}
       <li class="nav-item {% if request.path == '/about/' %}active{% endif %}">
         <a class="nav-link {% if request.path == '/about/' %}disabled{% endif %}"
           href="{% if request.path != '/about/' %}{% url 'about:description' %}{% endif %}">About</a>
+      </li>
+      <li class="nav-item {% if request.path == '/past_games/' %}active{% endif %}">
+        <a class="nav-link {% if request.path == '/past_games/' %}disabled{% endif %}"
+          href="{% if request.path != '/past_games/' %}{% url 'homepage:past-games' %}{% endif %}">Past Games</a>
       </li>
 
       {% if user.is_authenticated %}
@@ -24,7 +30,7 @@
         <a class="nav-link dropdown-toggle" id="userDropdown" type="button" data-bs-toggle="dropdown"
           aria-expanded="false">
           {% if request.user.profile.image %}
-          <img src="{{ request.user.profile.get_image_x300.url }}" alt="{{ user.username }}"
+          <img src="{{ request.user.profile.get_image_300x300.url }}" alt="{{ user.username }}"
             style="width: 34px; height: 34px; border-radius: 50%;"> {{ request.user.username }}
           {% else %}
           <img src="{% static 'img/default_avatar.png' %}" alt="{{ user.username }}"
@@ -37,29 +43,29 @@
               href="{% if request.path != '/auth/profile/' %}{% url 'users:profile' %}{% endif %}">Profile</a>
           </li>
           <li class="nav-item {% if request.path == '/auth/password_change/' %}active{% endif %}">
-            <a class="nav-link dropdown-item {% if request.path == '/auth/password_change/' %}disabled{% endif %}" 
+            <a class="nav-link dropdown-item {% if request.path == '/auth/password_change/' %}disabled{% endif %}"
               href="{% if request.path != '/auth/password_change/' %}{% url 'users:password_change' %}{% endif %}">Change password</a>
           </li>
           <li class="nav-item {% if request.path == '/auth/user_list/' %}active{% endif %}">
-            <a class="nav-link dropdown-item {% if request.path == '/auth/user_list/' %}disabled{% endif %}" 
+            <a class="nav-link dropdown-item {% if request.path == '/auth/user_list/' %}disabled{% endif %}"
               href="{% if request.path != '/auth/user_list/' %}{% url 'users:user_list' %}{% endif %}">Users</a>
           </li>
           <li>
             <hr class=" dropdown-divider">
           </li>
           <li class="nav-item {% if request.path == '/auth/logout/' %}active{% endif %}">
-            <a class="nav-link dropdown-item {% if request.path == '/auth/logout/' %}disabled{% endif %}" 
+            <a class="nav-link dropdown-item {% if request.path == '/auth/logout/' %}disabled{% endif %}"
               href="{% if request.path != '/auth/logout/' %}{% url 'users:logout' %}{% endif %}">Logout</a>
           </li>
         </ul>
       </li>
       {% else %}
       <li class="nav-item {% if request.path == '/auth/signup/' %}active{% endif %}">
-        <a class="nav-link {% if request.path == '/auth/signup/' %}disabled{% endif %}" 
+        <a class="nav-link {% if request.path == '/auth/signup/' %}disabled{% endif %}"
           href="{% if request.path != '/auth/signup/' %}{% url 'users:signup' %}{% endif %}">Signup</a>
       </li>
       <li class="nav-item {% if request.path == '/auth/login/' %}active{% endif %}">
-        <a class="nav-link {% if request.path == '/auth/login/' %}disabled{% endif %}" 
+        <a class="nav-link {% if request.path == '/auth/login/' %}disabled{% endif %}"
           href="{% if request.path != '/auth/login/' %}{% url 'users:login' %}{% endif %}">Login</a>
       </li>
       {% endif %}
