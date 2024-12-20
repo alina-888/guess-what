@@ -9,8 +9,13 @@
   </div>
   <div class="col-6">
     <div id="timer" class="text-center my-3">
-      <h3>Time left: <span id="timer-value">60</span> seconds</h3>
+    {% if not is_finished %}
+      <h3 id="timer-text">Time left: 60 seconds</h3>
+    {% else %}
+    <h3>Waiting for other players</h3>
+    {% endif %}
     </div>
+    
     <div id="guesses" class="container">
       <p>What's on the picture?</p>
 
@@ -60,6 +65,7 @@
     const finish_url = "{% url 'guess:finish' code %}";
     const finishButton = document.getElementById('finish_button');
     const task_id = "{{ task.id }}";
+    const timerElement = document.getElementById('timer-text');
 
     document.addEventListener('DOMContentLoaded', function () {
     const input = document.querySelector('#guess_input');
@@ -93,7 +99,8 @@
         .then(data => {
           if (data.data === "ok") {
             finishButton.disabled = true;
-            finishButton.classList.add('disabled');
+            finishButton.classList.add('disabled')
+            timerElement.textContent = "Waiting for other players";
           }
         })
         .catch(error => console.error('Error:', error));
@@ -220,5 +227,67 @@ refresh_votes();
         .catch(error => console.error('Error:', error));
     });
   };
+
+  document.addEventListener("DOMContentLoaded", () => {
+     // Таймер на странице
+    const finishButton = document.getElementById('finish_button');
+    const roundTime = 60; // Время на голосование в секундах
+    const storageKey = `guess_timer_${task_id}`;
+    let endTime;
+
+    // Проверяем, есть ли сохраненное время окончания
+    const savedEndTime = localStorage.getItem(storageKey);
+    if (savedEndTime) {
+        endTime = parseInt(savedEndTime, 10);
+    } else {
+        endTime = Math.floor(Date.now() / 1000) + roundTime;
+        localStorage.setItem(storageKey, endTime);
+    }
+
+    // Обновление таймера
+    const updateTimer = () => {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const remainingTime = endTime - currentTime;
+
+        if (remainingTime <= 0) {
+            finishVoting(); // Завершаем голосование
+            clearInterval(timerInterval);
+        } else {
+            timerElement.textContent = `Time left: ${remainingTime} seconds`; // Обновляем отображение таймера
+        }
+    };
+
+    // Завершение голосования
+    const finishVoting = () => {
+        fetch(finish_url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}',
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.data === "ok") {
+                finishButton.disabled = true;
+                finishButton.classList.add('disabled');
+                localStorage.removeItem(storageKey); // Очищаем таймер из локального хранилища
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    };
+
+    // Запускаем таймер
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+
+    // Если пользователь вручную завершает голосование
+    finishButton.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        localStorage.removeItem(storageKey);
+    });
+});
+
 </script>
 {% endblock %}

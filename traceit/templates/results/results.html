@@ -12,6 +12,7 @@
         </div>
     {% endfor %}
 </div>
+
 {% if user.username == game.host.username %}
 
 <form method="POST" action="{% url 'results:results' game.code %}">

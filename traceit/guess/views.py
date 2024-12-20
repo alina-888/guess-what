@@ -37,7 +37,7 @@ class GuessView(LoginRequiredMixin, View):
             task.status = Task.TaskStatus.NOW_GUESS
             task.save()
 
-        # TODO check if voting is over timer or everyone voted
+        # TODO check if voting is over timer or everyone voted - done?
         context = {
             "debug": debug,
             "user": request.user,
@@ -193,14 +193,24 @@ def vote(request, code):
 @login_required
 def finish(request, code):
     task = Task.get_current_guessed_task(code)
-    vote = Vote.objects.filter(
-        game__code=code,
-        task=task,
-        voter=request.user,
-    ).first()
-    if vote:
-        vote.is_finished = True
-        vote.save()
+
+    if task:
+        vote = Vote.objects.filter(
+            game__code=code,
+            task=task,
+            voter=request.user,
+        ).first()
+        if not vote:
+            Vote.objects.create(
+                game=task.game,
+                task=task,
+                voter=request.user,
+                guess=None,
+                is_finished=True,
+            )
+        else:
+            vote.is_finished = True
+            vote.save()
 
         everyone_voted = check_voting_status(request.user, code, task)
         if everyone_voted:
@@ -212,12 +222,12 @@ def finish(request, code):
                 new_task.save()
             else:
                 game = Game.objects.filter(code=code).first()
-                game.status = Game.GameStatus.VOTE
+                game.status = Game.GameStatus.DONE
                 game.save()
 
         return JsonResponse({"data": "ok"}, status=200)
 
-    return JsonResponse({"error": "Vote not found"}, status=404)
+    return JsonResponse({"error": "Task not found"}, status=404)
 
 
 def check_voting_status(user, code, task):

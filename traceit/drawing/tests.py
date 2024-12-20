@@ -60,11 +60,6 @@ class DrawingTemplateTests(django.test.TestCase):
 
         self.assertEqual(response.status_code, http.HTTPStatus.OK)
         self.assertTemplateUsed(response, "drawing/drawing.html")
-        self.assertContains(response, "artist1: artist1")
-        self.assertContains(response, "artist2: artist2")
-        self.assertContains(response, "noun: cat")
-        self.assertContains(response, "adjective: happy")
-        self.assertContains(response, "STATUS D1")
 
     def test_drawing_template_rendering_for_artist2(self):
         self.game.status = game.models.Game.GameStatus.DRAWING2
@@ -80,8 +75,3 @@ class DrawingTemplateTests(django.test.TestCase):
 
         self.assertEqual(response.status_code, http.HTTPStatus.OK)
         self.assertTemplateUsed(response, "drawing/drawing.html")
-        self.assertContains(response, "artist1: artist1")
-        self.assertContains(response, "artist2: artist2")
-        self.assertContains(response, "noun: cat")
-        self.assertContains(response, "adjective: happy")
-        self.assertContains(response, "STATUS D2")

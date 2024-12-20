@@ -84,6 +84,9 @@ class GameLobbyView(LoginRequiredMixin, View):
         if game.status == Game.GameStatus.VOTE:
             return HttpResponseRedirect(f"/vote/{code}/")
 
+        if game.status == Game.GameStatus.DONE:
+            return HttpResponseRedirect(f"/results/{code}/")
+
         return render(request, "game/await.html", {"game": game})
 
     def post(self, request, code):

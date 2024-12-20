@@ -60,6 +60,8 @@ class Vote(models.Model):
         related_name="votes",
         related_query_name="votes",
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
     )
 
     def __str__(self):
