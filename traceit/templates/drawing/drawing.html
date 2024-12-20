@@ -16,18 +16,69 @@ STATUS {{ game.status }}
   <input type="color" id="color" value="#000000" />
   <label for="size">Размер кисти:</label>
   <input type="range" id="size" value="5" min="1" max="150" />
-  <button id="eraser">Ластик</button>
-  <button id="save">Сохранить</button>
+  <button id="eraser" class="ignore-warning">Ластик</button>
+  <button id="save" class="ignore-warning">Сохранить</button>
   <input type="file" id="load" accept="image/*" />
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
 <script>
+  // Timer in localstorage
   const gameStatus = "{{ game.status }}";
-  const roundTime = {{ game.round_time }};
+  const gameId = "{{ game.id }}";
+  document.addEventListener("DOMContentLoaded", () => {
+    const timerElement = document.getElementById("timer");
+    const saveButton = document.getElementById("save");
+    const gameId = "{{ game.id }}";
+    const roundTime = {{ game.round_time }};
+    const storageKey = `timer_${gameId}`;
+
+    let endTime;
+
+    const savedEndTime = localStorage.getItem(storageKey);
+
+    if (savedEndTime) {
+        endTime = parseInt(savedEndTime, 10);
+    } else {
+        endTime = Math.floor(Date.now() / 1000) + roundTime;
+        localStorage.setItem(storageKey, endTime);
+    }
+
+    const updateTimer = () => {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const remainingTime = endTime - currentTime;
+
+        if (remainingTime <= 0) {
+            timerElement.textContent = "Время вышло!";
+            saveDrawing();
+        } else {
+            timerElement.textContent = `Времени осталось: ${remainingTime} секунд`;
+        }
+    };
+
+    const saveDrawing = () => {
+        saveButton.click();
+        clearTimer();
+    };
+
+    const clearTimer = () => {
+        clearInterval(timerInterval);
+        localStorage.removeItem(storageKey);
+        timerElement.textContent = "Рисунок сохранен!";
+    };
+
+    saveButton.addEventListener("click", clearTimer);
+
+    const timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+});
+
+
+
   {% if game.status == 'D2' %}
   const drawing1_url = "{{ task.drawing1.url }}";
   {% endif %}
 </script>
 <script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>
-<script src="{% static 'js/timer.js' %}?v={{ now|date:'U' }}"></script>
+
+<script src="{% static 'js/are_you_shure.js' %}"></script>
 {% endblock %}

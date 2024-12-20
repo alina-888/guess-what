@@ -5,12 +5,12 @@
 
 {% if user.username == game.host.username %}
 <div class="text-center">
-  <button class="btn btn-primary text" id="copy">
+  <button class="btn btn-primary text ignore-warning " id="copy">
     Copy link and share with friends!
   </button>
   <form method="POST" action="{% url 'game:game-play' game.code %}">
     {% csrf_token %}
-    <button type="submit" class="btn btn-primary btn-lg text" id="startbtn" style="margin-top: 10px">
+    <button type="submit" class="btn btn-primary btn-lg text ignore-warning" id="startbtn" style="margin-top: 10px">
       Start Game
     </button>
   </form>
@@ -177,7 +177,7 @@
     fetchLobbyData();
   };
 </script>
-
+<script src="{% static 'js/are_you_shure.js' %}"></script>
 {% else %}
 <h1 class="text-center">The game has already started!</h1>
 {% endif %} {% endblock %}
