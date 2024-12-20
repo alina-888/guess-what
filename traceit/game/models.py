@@ -78,6 +78,12 @@ class Game(django.db.models.Model):
 
 
 class Task(django.db.models.Model):
+    class TaskStatus(django.db.models.TextChoices):
+        BEFORE_GUESS = "BEFORE", "Before guess"
+        NOW_GUESS = "NOW", "Now guess"
+        VOTING = "VOTE", "Voting"
+        DONE = "DONE", "Done"
+
     game = django.db.models.ForeignKey(
         Game,
         on_delete=django.db.models.CASCADE,
@@ -122,9 +128,23 @@ class Task(django.db.models.Model):
         help_text="Флаг, показывающий, опубликован ли результат",
     )
 
+    status = django.db.models.CharField(
+        verbose_name="Task status",
+        max_length=6,
+        choices=TaskStatus.choices,
+        default=TaskStatus.BEFORE_GUESS,
+    )
+
     class Meta:
         verbose_name = "Task"
         verbose_name_plural = "Tasks"
 
     def __str__(self):
         return f"Task: {self.noun} - {self.adjective}"
+
+    @staticmethod
+    def get_current_guessed_task(code):
+        return Task.objects.filter(
+            game__code=code,
+            status=Task.TaskStatus.NOW_GUESS,
+        ).first()

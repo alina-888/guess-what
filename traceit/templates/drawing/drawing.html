@@ -1,15 +1,34 @@
-{% extends "base.html" %} 
-{% load static %} 
-{% block title %}Drawing{% endblock%} 
-{% block content %} 
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Drawing{% endblock%}
+{% block content %}
 {% csrf_token %}
-<link rel="stylesheet" href="{% static 'css/canvas_style.css' %}" />
-task debug 
-artist1: {{ task.artist1.username }} 
-artist2: {{task.artist2.username }} 
-noun: {{ task.noun }} 
-adjective: {{ task.adjective }}
-STATUS {{ game.status }}
+<link rel="stylesheet" href="{% static 'css/canvas_style.css' %}">
+
+<!--TODO Make proudction task card-->
+<!--TODO show  debug if DEBUG-->
+<div class="container mt-5">
+      <div class="card shadow-sm" style="width: 18rem;">
+          <div class="card-body">
+              <h5 class="card-title text-primary fw-bold">Task</h5>
+              {% if game.status == 'D1' %}
+                  <p class="card-text text-muted">Draw {{ task.noun }}</p>
+              {% elif game.status == 'D2' %}
+                  <p class="card-text text-muted">Make it {{ task.adjective }}</p>
+              {% endif %}
+          </div>
+      </div>
+  </div>
+  {% if debug %}
+    <p class="text-muted">
+      task debug
+      artist1: {{ task.artist1.username }}
+      artist2: {{ task.artist2.username }}
+      noun: {{ task.noun }}
+      adjective: {{ task.adjective }}
+      STATUS {{ game.status }}
+  </p>
+  {% endif %}
 <div id="timer">Времени осталось: {{ game.round_time }} секунд</div>
 <div class="controls">
   <label for="color">Цвет:</label>
@@ -21,6 +40,7 @@ STATUS {{ game.status }}
   <input type="file" id="load" accept="image/*" />
 </div>
 <canvas id="canvas" width="800" height="600"></canvas>
+<!--TODO forbid drawing if status not D's-->
 <script>
   // Timer in localstorage
   const gameStatus = "{{ game.status }}";
@@ -75,7 +95,7 @@ STATUS {{ game.status }}
 
 
   {% if game.status == 'D2' %}
-  const drawing1_url = "{{ task.drawing1.url }}";
+    const drawing1_url = "{{ task.drawing1.url }}";
   {% endif %}
 </script>
 <script src="{% static 'js/canvas_script.js' %}?v={{ now|date:'U' }}"></script>

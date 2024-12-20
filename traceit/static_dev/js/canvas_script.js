@@ -6,12 +6,19 @@ const eraserButton = document.getElementById("eraser");
 const saveButton = document.getElementById("save");
 const gameCode = window.location.href.split("/drawing/")[1];
 
+
 let drawing = false;
 let currentColor = colorPicker.value;
 let brushSize = parseInt(sizeInput.value, 10);
 let erasing = false;
 let lastX = 0;
 let lastY = 0;
+
+const updateEraserButton = () => {
+  color = erasing ? "red" : "white"
+    document.getElementById("eraser").style = 'background:' + color;
+}
+const getCsrfFromCookies = async () => (await window.cookieStore.get("csrftoken")).value
 
 // Начало рисования
 canvas.addEventListener("mousedown", (e) => {
@@ -52,13 +59,21 @@ canvas.addEventListener("mousemove", (e) => {
 // Остановка рисования
 canvas.addEventListener("mouseup", () => {
   drawing = false;
+  updateEraserButton()
 });
 
 // Обновление цвета кисти
 colorPicker.addEventListener("input", () => {
   currentColor = colorPicker.value;
   erasing = false;
+  updateEraserButton()
 });
+
+colorPicker.addEventListener("click", () => {
+  erasing = false;
+  updateEraserButton()
+});
+
 
 // Обновление размера кисти
 sizeInput.addEventListener("input", () => {
@@ -67,7 +82,8 @@ sizeInput.addEventListener("input", () => {
 
 // Ластик
 eraserButton.addEventListener("click", () => {
-  erasing = true;
+  erasing = !erasing;
+  updateEraserButton()
 });
 
 // Загрузка изображения первого пользователя в режиме D2
@@ -82,15 +98,14 @@ if (gameStatus === "D2") {
 
 // Отправка изображения на сервер
 saveButton.addEventListener("click", () => {
-  canvas.toBlob(function (blob) {
+  canvas.toBlob( async function (blob) {
     const formData = new FormData();
     formData.append("drawing", blob, "drawing.png");
-
     fetch(window.location.href, {
       method: "POST",
       body: formData,
       headers: {
-        "X-CSRFToken": getCookie("csrftoken"),
+        "X-CSRFToken": await getCsrfFromCookies(),
       },
     })
       .then((response) => response.json())
@@ -104,20 +119,3 @@ saveButton.addEventListener("click", () => {
       });
   }, "image/png");
 });
-
-// Получение CSRF-токена для защиты
-function getCookie(name) {
-  let cookieValue = null;
-  if (document.cookie && document.cookie !== "") {
-    const cookies = document.cookie.split(";");
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i].trim();
-      if (cookie.substring(0, name.length + 1) === name + "=") {
-        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-        break;
-      }
-    }
-  }
-  return cookieValue;
-}
-const csrftoken = getCookie('csrftoken');
