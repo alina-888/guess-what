@@ -18,6 +18,7 @@ class GuessView(LoginRequiredMixin, View):
     def get(self, request, code):
         debug = DEBUG
         task = Task.get_current_guessed_task(code)
+        game = django.shortcuts.get_object_or_404(Game, code=code)
         is_finished = bool(
             Vote.objects.filter(
                 task=task,
@@ -43,6 +44,7 @@ class GuessView(LoginRequiredMixin, View):
             "user": request.user,
             "code": code,
             "task": task,
+            "game": game,
             "is_finished": is_finished,
         }
 

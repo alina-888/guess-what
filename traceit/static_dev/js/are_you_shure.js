@@ -1,20 +1,31 @@
 let ignoreUnloadWarning = false;
 
-// Устанавливаем флаг при клике на кнопки, которые должны игнорировать предупреждение
 document.querySelectorAll('.ignore-warning').forEach((button) => {
     button.addEventListener('click', () => {
         ignoreUnloadWarning = true;
     });
 });
 
-// Обработчик события beforeunload
-window.addEventListener('beforeunload', (event) => {
-    if (ignoreUnloadWarning) {
-        // Сбрасываем флаг после использования
-        ignoreUnloadWarning = false;
-        return; // Выходим без предупреждения
+
+let isRedirecting = false;
+function redirect(url) {
+    isRedirecting = true;
+    window.location.href = url;
+}
+
+
+window.addEventListener('keydown', (event) => {
+    if (event.key === 'F5' || (event.ctrlKey && event.key === 'r')) {
+        ignoreUnloadWarning = true;
     }
-    // Показываем предупреждение
+});
+
+window.addEventListener('beforeunload', (event) => {
+    if (ignoreUnloadWarning || isRedirecting) {
+        ignoreUnloadWarning = false;
+        isRedirecting = false;
+        return;
+    }
     event.preventDefault();
     event.returnValue = '';
 });

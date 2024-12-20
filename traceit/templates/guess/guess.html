@@ -10,7 +10,7 @@
   <div class="col-6">
     <div id="timer" class="text-center my-3">
     {% if not is_finished %}
-      <h3 id="timer-text">Time left: 60 seconds</h3>
+      <h3 id="timer-text">Time left: {{ game.round_time }} seconds</h3>
     {% else %}
     <h3>Waiting for other players</h3>
     {% endif %}
@@ -34,14 +34,14 @@
     <div class="container" id="guess-form">
         <form method="POST" id="new_guess" class="input-group">
             <input type="text" name="guess" placeholder="Enter your guess" id="guess_input" class="input-group-text">
-            <input type="submit" value="Guess" class="button btn btn-primary rounded disabled" id="guess_button" disabled>
+            <input type="submit" value="Guess" class="button btn btn-primary rounded disabled ignore-warning" id="guess_button" disabled>
             {% csrf_token %}
         </form>
     </div>
 
 
     <div class="container">
-      <button class="my-5 btn btn-primary" id="finish_button" {% if is_finished %} disabled {% endif %}>Done voting</button>
+      <button class="my-5 btn btn-primary ignore-warning" id="finish_button" {% if is_finished %} disabled {% endif %}>Done voting</button>
     </div>
   </div>
 </div>
@@ -231,7 +231,7 @@ refresh_votes();
   document.addEventListener("DOMContentLoaded", () => {
      // Таймер на странице
     const finishButton = document.getElementById('finish_button');
-    const roundTime = 60; // Время на голосование в секундах
+    const roundTime = parseInt("{{ game.round_time }}", 10); // Время на голосование в секундах
     const storageKey = `guess_timer_${task_id}`;
     let endTime;
 
@@ -290,4 +290,5 @@ refresh_votes();
 });
 
 </script>
+<script src="{% static 'js/are_you_shure.js' %}"></script>
 {% endblock %}

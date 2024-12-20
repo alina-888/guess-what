@@ -7,7 +7,7 @@
 
 <!--TODO Make proudction task card-->
 <!--TODO show  debug if DEBUG-->
-<div class="container mt-5">
+<div class="container mt-5 d-flex justify-content-center">
       <div class="card shadow-sm" style="width: 18rem;">
           <div class="card-body">
               <h5 class="card-title text-primary fw-bold">Task</h5>
@@ -19,7 +19,7 @@
           </div>
       </div>
   </div>
-  {% if debug %}
+  {% if request.user.is_staff and request.user.is_superuser %}
     <p class="text-muted">
       task debug
       artist1: {{ task.artist1.username }}
@@ -27,19 +27,24 @@
       noun: {{ task.noun }}
       adjective: {{ task.adjective }}
       STATUS {{ game.status }}
-  </p>
+    </p>
   {% endif %}
-<div id="timer">Времени осталось: {{ game.round_time }} секунд</div>
-<div class="controls">
-  <label for="color">Цвет:</label>
+<div class="d-flex justify-content-center">
+    <h5 id="timer">Time remaining: {{ game.round_time }} seconds</h5></div>
+<div class="controls text-center">
+  <label for="color">Color:</label>
   <input type="color" id="color" value="#000000" />
-  <label for="size">Размер кисти:</label>
+  <label for="size">Brush size:</label>
   <input type="range" id="size" value="5" min="1" max="150" />
-  <button id="eraser" class="ignore-warning">Ластик</button>
-  <button id="save" class="ignore-warning">Сохранить</button>
+  <button id="eraser" class="ignore-warning btn btn-outline-danger text-black">Eraser</button>
+  <button id="save" class="ignore-warning btn btn-primary">Save</button>
+  {% if request.user.is_staff and request.user.is_superuser %}
   <input type="file" id="load" accept="image/*" />
+  {% endif %}
 </div>
-<canvas id="canvas" width="800" height="600"></canvas>
+<div class="d-flex justify-content-center">
+    <canvas id="canvas" width="800" height="600" ></canvas>
+</div>
 <!--TODO forbid drawing if status not D's-->
 <script>
   // Timer in localstorage
@@ -68,10 +73,10 @@
         const remainingTime = endTime - currentTime;
 
         if (remainingTime <= 0) {
-            timerElement.textContent = "Время вышло!";
+            timerElement.textContent = "Time out!";
             saveDrawing();
         } else {
-            timerElement.textContent = `Времени осталось: ${remainingTime} секунд`;
+            timerElement.textContent = `Time remaining: ${remainingTime} seconds`;
         }
     };
 
@@ -83,7 +88,7 @@
     const clearTimer = () => {
         clearInterval(timerInterval);
         localStorage.removeItem(storageKey);
-        timerElement.textContent = "Рисунок сохранен!";
+        timerElement.textContent = "Drawing saved!";
     };
 
     saveButton.addEventListener("click", clearTimer);
