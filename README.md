@@ -1,4 +1,4 @@
-# Online game TraiceIt
+# Online game TraceIt
 
 [![pipeline status](https://gitlab.crja72.ru/django/2024/autumn/course/projects/team-12/badges/main/pipeline.svg)](https://gitlab.crja72.ru/django/2024/autumn/course/projects/team-12/-/commits/main)
 
@@ -10,7 +10,7 @@
 
 1. Make sure that you have a Python version 3.9 or higher.
 
-2. Clon the repository:
+2. Clone the repository:
 
    ```bash
    git clone https://gitlab.crja72.ru/django/2024/autumn/course/projects/team-12.git
@@ -71,7 +71,7 @@
 
 8. Create a user for admin panel.
 
-To create a superpower (administrator), follow the next command and follow the instructions:
+To create a superuser (administrator), follow the next command and follow the instructions:
 
 ```bash
 python3 manage.py createsuperuser

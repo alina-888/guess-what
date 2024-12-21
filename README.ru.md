@@ -1,4 +1,4 @@
-# Онлайн-игра TraiceIt
+# Онлайн-игра TraceIt
 
 [![pipeline status](https://gitlab.crja72.ru/django/2024/autumn/course/projects/team-12/badges/main/pipeline.svg)](https://gitlab.crja72.ru/django/2024/autumn/course/projects/team-12/-/commits/main)
 
