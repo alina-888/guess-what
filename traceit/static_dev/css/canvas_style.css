@@ -10,11 +10,14 @@ body {
 canvas {
     border: 1px solid #000;
     cursor: crosshair;
-
-    width: 100%;
+    width: 800px; /* Desired width */
+    height: 600px; /* Desired height */
+    display: block; /* Optional: To remove extra space below the canvas */
+    margin: 0 auto; /* Optional: To center the canvas */
     object-fit: contain;
 
 }
+
 
 .controls {
     margin-bottom: 10px;
