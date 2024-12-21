@@ -4,6 +4,8 @@ import django.contrib.auth.models
 import django.core.exceptions
 import django.db
 
+__all__ = []
+
 
 class Game(django.db.models.Model):
     class GameStatus(django.db.models.TextChoices):

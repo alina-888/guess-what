@@ -1,10 +1,12 @@
-from django.db.models import Count
+import django.db.models
 import django.http
 import django.shortcuts
 import django.views
 
 import game.models as game_models
 import guess.models as guess_models
+
+__all__ = []
 
 
 class ResultsView(django.views.generic.TemplateView):
@@ -17,7 +19,7 @@ class ResultsView(django.views.generic.TemplateView):
         for task in tasks:
             guess = (
                 guess_models.Guess.objects.filter(game=game, task=task)
-                .annotate(vote_count=Count("votes"))
+                .annotate(vote_count=django.db.models.Count("votes"))
                 .order_by("-vote_count")
                 .first()
             )

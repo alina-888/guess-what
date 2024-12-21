@@ -1,26 +1,28 @@
-from django.contrib.auth.models import User
-from django.db import models
+import django.contrib.auth.models
+import django.db
 
 from game.models import Game, Task
 
+__all__ = []
 
-class Guess(models.Model):
-    game = models.ForeignKey(
+
+class Guess(django.db.models.Model):
+    game = django.db.models.ForeignKey(
         Game,
         verbose_name="Game",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    task = models.ForeignKey(
+    task = django.db.models.ForeignKey(
         Task,
         verbose_name="Task",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    author = models.ForeignKey(
-        User,
+    author = django.db.models.ForeignKey(
+        django.contrib.auth.models.User,
         verbose_name="Author",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    text = models.CharField(verbose_name="Text", max_length=255)
+    text = django.db.models.CharField(verbose_name="Text", max_length=255)
 
     def __str__(self):
         return (
@@ -34,32 +36,32 @@ class Guess(models.Model):
         verbose_name_plural = "Guesses"
 
 
-class Vote(models.Model):
-    game = models.ForeignKey(
+class Vote(django.db.models.Model):
+    game = django.db.models.ForeignKey(
         Game,
         verbose_name="Game",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    task = models.ForeignKey(
+    task = django.db.models.ForeignKey(
         Task,
         verbose_name="Task",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    voter = models.ForeignKey(
-        User,
+    voter = django.db.models.ForeignKey(
+        django.contrib.auth.models.User,
         verbose_name="Voter",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
     )
-    is_finished = models.BooleanField(
+    is_finished = django.db.models.BooleanField(
         verbose_name="Is finished",
         default=False,
     )
-    guess = models.ForeignKey(
+    guess = django.db.models.ForeignKey(
         Guess,
         verbose_name="Guess",
         related_name="votes",
         related_query_name="votes",
-        on_delete=models.CASCADE,
+        on_delete=django.db.models.CASCADE,
         null=True,
         blank=True,
     )

@@ -19,7 +19,6 @@ from game.forms import CreateLobbyForm
 from game.models import Game, Task
 import game.words as words
 
-
 __all__ = []
 
 

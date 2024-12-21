@@ -1,3 +1,4 @@
+import http
 import json
 
 import django.conf
@@ -77,14 +78,17 @@ def submit_new_guess(request, code):
         try:
             task = Task.get_current_guessed_task(code)
             if not task:
-                return JsonResponse({"error": "Task not found"}, status=404)
+                return JsonResponse(
+                    {"error": "Task not found"},
+                    status=http.HTTPStatus.NOT_FOUND,
+                )
 
             data = json.loads(request.body)  # Parse JSON data
             guess_text = data.get("guess", "").strip()
             if not guess_text:
                 return JsonResponse(
                     {"error": "Guess text is required"},
-                    status=400,
+                    status=http.HTTPStatus.BAD_REQUEST,
                 )
 
             # TODO: remove debug condition if not needed
@@ -106,9 +110,15 @@ def submit_new_guess(request, code):
             # return guesses
             return get_guesses(request, code, task)
         except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+            return JsonResponse(
+                {"error": str(e)},
+                status=http.HTTPStatus.INTERNAL_SERVER_ERROR,
+            )
 
-    return JsonResponse({"error": "Invalid request method"}, status=405)
+    return JsonResponse(
+        {"error": "Invalid request method"},
+        status=http.HTTPStatus.METHOD_NOT_ALLOWED,
+    )
 
 
 @login_required
@@ -118,7 +128,10 @@ def get_guesses(request, code, task=None):
         task_id = request.GET.get("task_id", "").strip()
         task = Task.get_current_guessed_task(code)
         if task is None or task_id != str(task.id):
-            return JsonResponse({"message": "refresh page"}, status=200)
+            return JsonResponse(
+                {"message": "refresh page"},
+                status=http.HTTPStatus.OK,
+            )
 
     guess_list = (
         Guess.objects.filter(game__code=code)
@@ -155,7 +168,7 @@ def vote(request, code):
                 ):
                     return JsonResponse(
                         {"error": "Artists cannot vote"},
-                        status=200,
+                        status=http.HTTPStatus.OK,
                     )
 
             data = json.loads(request.body)  # Parse JSON data
@@ -163,17 +176,20 @@ def vote(request, code):
             if not guess_id:
                 return JsonResponse(
                     {"error": "Guess id is required"},
-                    status=400,
+                    status=http.HTTPStatus.BAD_REQUEST,
                 )
 
             guess = Guess.objects.filter(task=task, id=guess_id).first()
             if not guess:
-                return JsonResponse({"error": "Guess not found"}, status=404)
+                return JsonResponse(
+                    {"error": "Guess not found"},
+                    status=http.HTTPStatus.NOT_FOUND,
+                )
 
             if Vote.objects.filter(task=task, voter=request.user).exists():
                 return JsonResponse(
                     {"error": "User already voted for this task"},
-                    status=400,
+                    status=http.HTTPStatus.BAD_REQUEST,
                 )
 
             vote = Vote.objects.create(
@@ -187,9 +203,15 @@ def vote(request, code):
             # return guesses
             return get_guesses(request, code, task)
         except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+            return JsonResponse(
+                {"error": str(e)},
+                status=http.HTTPStatus.INTERNAL_SERVER_ERROR,
+            )
 
-    return JsonResponse({"error": "Invalid request method"}, status=405)
+    return JsonResponse(
+        {"error": "Invalid request method"},
+        status=http.HTTPStatus.METHOD_NOT_ALLOWED,
+    )
 
 
 @login_required
@@ -227,9 +249,12 @@ def finish(request, code):
                 game.status = Game.GameStatus.DONE
                 game.save()
 
-        return JsonResponse({"data": "ok"}, status=200)
+        return JsonResponse({"data": "ok"}, status=http.HTTPStatus.OK)
 
-    return JsonResponse({"error": "Task not found"}, status=404)
+    return JsonResponse(
+        {"error": "Task not found"},
+        status=http.HTTPStatus.NOT_FOUND,
+    )
 
 
 def check_voting_status(user, code, task):
