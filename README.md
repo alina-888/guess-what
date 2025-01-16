@@ -1,6 +1,6 @@
 # Online game TraceIt
 
-[![CI Pipeline](https://github.com/Atom244/Guess_What/actions/workflows/github-ci.yml/badge.svg)](https://github.com/Atom244/Guess_What/actions/workflows/github-ci.yml)
+[![Pipeline](https://github.com/Atom244/Guess_What/actions/workflows/github-ci.yml/badge.svg)](https://github.com/Atom244/Guess_What/actions/workflows/github-ci.yml)
 
 ### README.md
 - en [English](README.md)
