@@ -1,3 +1,4 @@
+import django.db.models
 import django.http
 import django.shortcuts
 import django.views
@@ -26,13 +27,22 @@ class GalleryDetailView(django.views.View):
 
 class GalleryView(django.views.View):
     def get(self, request):
-        games = game_models.Game.objects.filter(
-            tasks__is_published=True,
-        ).distinct()
+        published_tasks = django.db.models.Prefetch(
+            "tasks",
+            queryset=game_models.Task.objects.filter(is_published=True),
+            to_attr="published_tasks",
+        )
+
+        games = (
+            game_models.Game.objects.filter(
+                tasks__is_published=True,
+            )
+            .distinct()
+            .prefetch_related(published_tasks, "host")
+        )
 
         game_data = [
-            {"game": game, "tasks": game.tasks.filter(is_published=True)}
-            for game in games
+            {"game": game, "tasks": game.published_tasks} for game in games
         ]
 
         return django.shortcuts.render(
