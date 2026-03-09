@@ -4,7 +4,7 @@ import sys
 
 
 def main():
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "traceit.settings")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "guesswhat.settings")
     try:
         import django.core.management
     except ImportError as exc:

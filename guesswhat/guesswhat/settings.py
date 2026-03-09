@@ -62,7 +62,7 @@ if DEBUG:
     INSTALLED_APPS += ["debug_toolbar"]
     INTERNAL_IPS = ["127.0.0.1", "localhost"]
 
-ROOT_URLCONF = "traceit.urls"
+ROOT_URLCONF = "guesswhat.urls"
 
 TEMPLATES = [
     {
@@ -80,7 +80,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "traceit.wsgi.application"
+WSGI_APPLICATION = "guesswhat.wsgi.application"
 
 
 DATABASES = {

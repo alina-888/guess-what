@@ -23,5 +23,5 @@ tests:
       - python3 -m pip install --upgrade pip
       - pip install -r requirements/test.txt
     script:
-      - cd traceit
+      - cd guesswhat
       - python manage.py test
