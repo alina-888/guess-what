@@ -54,6 +54,9 @@ class UserManager(django.contrib.auth.models.UserManager):
 
 class Profile(django.db.models.Model):
     def get_avatar_path(self, filename):
+        print(pathlib.Path("uploads"))
+        with open("./a.log", "w") as f:
+            f.write(pathlib.Path("uploads"))
         return (
             pathlib.Path("uploads")
             / f"avatar_user_{str(self.user.id)}.{filename.split('.')[-1]}"

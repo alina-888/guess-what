@@ -8,7 +8,6 @@ dotenv.load_dotenv()
 
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent
 
-
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "secret_key")
 
 trigger_words = ("", "True", "true", "yes", "1", "y", "t")

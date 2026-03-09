@@ -38,7 +38,10 @@ class GalleryView(django.views.View):
                 tasks__is_published=True,
             )
             .distinct()
-            .prefetch_related(published_tasks, "host")
+            .select_related(
+                "host",
+            )
+            .prefetch_related(published_tasks)
         )
 
         game_data = [
