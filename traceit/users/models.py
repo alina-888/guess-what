@@ -57,6 +57,7 @@ class Profile(django.db.models.Model):
         print(pathlib.Path("uploads"))
         with open("./a.log", "w") as f:
             f.write(pathlib.Path("uploads"))
+
         return (
             pathlib.Path("uploads")
             / f"avatar_user_{str(self.user.id)}.{filename.split('.')[-1]}"
